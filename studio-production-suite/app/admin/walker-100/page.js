@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation';
 import QRCode from 'qrcode';
 import { ADMIN_SESSION_COOKIE, ADMIN_SESSION_USER_COOKIE, isAdminSessionValid, isOwnerUsername } from '../../../lib/admin-auth';
 import { getPageVisibility } from '../../../lib/page-visibility';
+import Walker100AdminTools from '../../../components/Walker100AdminTools';
 import s from '../../walker-100/walker100.module.css';
 
 const arimo = Arimo({ subsets: ['latin'], weight: ['400', '700'], display: 'swap' });
@@ -43,6 +44,10 @@ export default async function AdminWalker100Page() {
               </div>
             </div>
           </div>
+          <details className={s.more}>
+            <summary>Commission default and June check-in</summary>
+            <Walker100AdminTools />
+          </details>
         </div>
         <div className={s.foot}><span>SALES MEETING HANDOUT</span><span>QR</span></div>
       </div>

@@ -68,3 +68,16 @@
 .qr{width:100%;max-width:min(560px,70vh);aspect-ratio:1;border:2px solid #000;justify-self:center}
 .qr svg{width:100%;height:100%;display:block}
 @media(max-width:700px){.qrStage{grid-template-columns:minmax(0,1fr)}}
+.sel{width:100%;font:inherit;font-size:15px;color:#000;background:#fff;border:1.5px solid #000;border-radius:4px;padding:8px 10px}
+.more{margin-top:24px;border-top:1px solid #000;padding-top:12px}
+.more summary{cursor:pointer;font-weight:700;font-size:13px;letter-spacing:.08em;text-transform:uppercase}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
+.g3 .f{padding:10px 12px}
+.g3 input{padding:6px 2px}
+.say{margin:12px 0 0;font-size:15px}
+.les{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.les > div{background:#efefef;padding:12px 14px}
+.les b{display:block;font-size:12px;letter-spacing:.08em}
+.les p{margin:4px 0 0}
+.les strong{font-size:22px}
+@media(max-width:700px){.les{grid-template-columns:minmax(0,1fr)}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}}

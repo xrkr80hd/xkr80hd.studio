@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { classDay, getWalker100Db, summarize, WALKER100_TABLE } from '../../../../lib/walker100';
+import { classDay, getWalker100Db, readSettings, summarize, WALKER100_TABLE } from '../../../../lib/walker100';
 import { isAdmin, sessionFrom, surveyOpen } from '../access';
 
 export const runtime = 'nodejs';
@@ -14,5 +14,6 @@ export async function GET(request) {
   const day = classDay();
   const { data, error } = await db.from(WALKER100_TABLE).select('answers').eq('class_day', day).limit(500);
   if (error) return NextResponse.json({ error: 'Results are not set up yet.', needsSetup: true }, { status: 503 });
-  return NextResponse.json({ day, ...summarize(data || []) });
+  const { defaultCommission } = await readSettings(db);
+  return NextResponse.json({ day, defaultCommission, ...summarize(data || [], defaultCommission) });
 }

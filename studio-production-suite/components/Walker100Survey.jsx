@@ -2,14 +2,11 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import s from '../app/walker-100/walker100.module.css';
+import { cars, DEFAULT_HOURS, DEFAULT_WEEKS, dollars, lesson } from '../lib/walker100-lesson';
 
 const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
 const HANDOUT = '/walker-100/walker-100-sales-handout.pdf';
-const EMPTY = { word: '', why: '', notice: '', expensive: ['', '', ''], goal: '', months: Array(12).fill(''), projection: '', mtdTarget: '', ytdActual: '' };
-
-// Room for a "what this means" teaching section on the results screen.
-// Each entry: { title, body }. Empty for now, so nothing shows.
-const INSIGHTS = [];
+const EMPTY = { word: '', why: '', notice: '', expensive: ['', '', ''], goal: '', months: Array(12).fill(''), projection: '', mtdTarget: '', ytdActual: '', commission: '', weeks: '', hours: '' };
 
 const money = (v) => {
   const n = parseFloat(String(v ?? '').replace(/[^0-9.]/g, ''));
@@ -25,6 +22,9 @@ const fromSaved = (a) => (a ? {
   projection: a.projection ?? '',
   mtdTarget: a.mtdTarget ?? '',
   ytdActual: a.ytdActual ?? '',
+  commission: a.commission ?? '',
+  weeks: a.weeks ?? '',
+  hours: a.hours ?? '',
   months: (a.months || []).map((m) => m ?? '').concat(Array(12).fill('')).slice(0, 12),
   expensive: (a.expensive || []).concat(['', '', '']).slice(0, 3),
 } : EMPTY);
@@ -38,7 +38,7 @@ function Money({ id, label, value, onChange }) {
   );
 }
 
-export default function Walker100Survey({ fontClass, offPreview, ready, session: initialSession, qrKey, startOnResults }) {
+export default function Walker100Survey({ fontClass, offPreview, ready, session: initialSession, qrKey, startOnResults, defaultCommission = null }) {
   const [session, setSession] = useState(initialSession);
   const [view, setView] = useState(startOnResults ? 'results' : initialSession ? 'survey' : qrKey ? 'signin' : 'gate');
   const [step, setStep] = useState(0);
@@ -148,6 +148,7 @@ export default function Walker100Survey({ fontClass, offPreview, ready, session:
   }
 
   const monthly = money(a.goal) / 12;
+  const mine = lesson(a, res?.defaultCommission ?? defaultCommission);
   const gap = Math.max(0, money(a.mtdTarget) - money(a.ytdActual));
   const until = session?.expiresAt ? new Date(session.expiresAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '';
   const first = (session?.name || '').split(' ')[0];
@@ -225,6 +226,17 @@ export default function Walker100Survey({ fontClass, offPreview, ready, session:
                     <Money id="w100-goal" label="2027 ANNUAL INCOME GOAL" value={a.goal} onChange={(v) => set('goal', v)} />
                     <div className={s.f}><span className={s.lab}>MONTHLY TARGET (GOAL ÷ 12)</span><p className={s.calc}>{usd(monthly)}</p></div>
                   </div>
+                  <div className={s.g3}>
+                    <Money id="w100-com" label="AVG COMMISSION PER CAR" value={a.commission} onChange={(v) => set('commission', v)} />
+                    <div className={s.f}><label className={s.lab} htmlFor="w100-weeks">WEEKS WORKED</label><input id="w100-weeks" inputMode="numeric" placeholder={String(DEFAULT_WEEKS)} value={a.weeks} onChange={(e) => set('weeks', e.target.value)} /></div>
+                    <div className={s.f}><label className={s.lab} htmlFor="w100-hours">HOURS A WEEK</label><input id="w100-hours" inputMode="numeric" placeholder={String(DEFAULT_HOURS)} value={a.hours} onChange={(e) => set('hours', e.target.value)} /></div>
+                  </div>
+                  {mine.goal ? (
+                    <p className={s.say}>
+                      {mine.carsYear ? <>That&apos;s <b>{cars(mine.carsMonth)} cars a month</b>, {cars(mine.carsWeek)} a week, {cars(mine.carsDay)} a day. </> : null}
+                      An hour of your time is worth <b>{dollars(mine.hourValue)}</b>.
+                    </p>
+                  ) : null}
                   <p className={s.lab} style={{ marginTop: 16 }}>MONTHLY AMOUNTS</p>
                   <div className={s.mon}>
                     {MONTHS.map((m, i) => (
@@ -268,6 +280,12 @@ export default function Walker100Survey({ fontClass, offPreview, ready, session:
             <div className={s.card}>
               <h1 className={s.h1}>You&apos;re in{first ? `, ${first}` : ''}.</h1>
               <div className={s.f}><span className={s.lab}>YOUR WORD FOR 2027</span><p className={s.word}>{a.word}</p></div>
+              {mine.carsYear || mine.hourValue ? (
+                <p className={s.say}>
+                  {mine.carsYear ? <>Your goal is <b>{cars(mine.carsDay)} cars a day</b>. </> : null}
+                  {mine.hourValue ? <>A wasted hour costs you <b>{dollars(mine.hourValue)}</b>.</> : null}
+                </p>
+              ) : null}
               <p>
                 {emailed === false ? 'Saved. The email copy did not go out, so download it below.' : emailed ? <>A copy of your answers is on its way to <b>{session?.email}</b>.</> : 'Your answers are saved.'}
                 {until ? <span className={s.note}> You can come back until {until}.</span> : null}
@@ -311,13 +329,37 @@ export default function Walker100Survey({ fontClass, offPreview, ready, session:
                       </div>
                     </div>
                   </div>
-                  {INSIGHTS.length ? (
-                    <div style={{ marginTop: 18 }}>
-                      <p className={s.lab}>WHAT THIS MEANS</p>
-                      <div className={s.g2}>{INSIGHTS.map((x) => <div className={s.f} key={x.title}><b>{x.title}</b><p style={{ margin: '6px 0 0' }}>{x.body}</p></div>)}</div>
+                  <div style={{ marginTop: 18 }}>
+                    <p className={s.lab}>WHAT THIS MEANS</p>
+                    <div className={s.les}>
+                      {submitted && mine.goal ? (
+                        <div>
+                          <b>YOUR NUMBER</b>
+                          {mine.carsYear
+                            ? <p><strong>{cars(mine.carsDay)} cars a day</strong><br />{cars(mine.carsMonth)} a month, {cars(mine.carsWeek)} a week{mine.usedDefaultCommission ? ', at the class average commission' : ''}. Your goal is a daily job.</p>
+                            : <p>Add your average commission per car and your goal turns into cars a day.</p>}
+                        </div>
+                      ) : null}
+                      {submitted && mine.hourValue ? (
+                        <div>
+                          <b>YOUR COST</b>
+                          <p><strong>{dollars(mine.hourValue)} an hour</strong><br />That&apos;s what one wasted hour costs you{res.things[0] ? <>, whether it goes to {res.things[0].label} or anything else on that list</> : null}.</p>
+                        </div>
+                      ) : null}
+                      <div>
+                        <b>THE ROOM</b>
+                        <p>
+                          <strong>{res.count} {res.count === 1 ? 'person' : 'people'}, one room</strong><br />
+                          Everyone here heard your word. {res.roomCarsMonth ? `Together that's ${res.roomCarsMonth.toLocaleString('en-US')} cars a month. ` : ''}{res.roomHour ? `A wasted hour across this room costs ${usd(res.roomHour)}.` : ''}
+                        </p>
+                      </div>
+                      <div>
+                        <b>THE FOLLOW-UP</b>
+                        <p><strong>June</strong><br />You&apos;ll get these answers back by email: here&apos;s what you said, here&apos;s where you are.</p>
+                      </div>
                     </div>
-                  ) : null}
-                  <p className={s.note} style={{ marginTop: 12 }}>No names or emails show here. Income only shows as one room total once {res.minForRoomGoal} or more people answer. Updates every 15 seconds.</p>
+                  </div>
+                  <p className={s.note} style={{ marginTop: 12 }}>No names or emails show here. Your number and cost show on your phone only. Room totals show once {res.minForRoomGoal} or more people answer. Updates every 15 seconds.</p>
                 </>
               ) : <p className={s.note}>{err || 'Loading the room…'}</p>}
               {res && err ? <p className={s.err}>{err}</p> : null}

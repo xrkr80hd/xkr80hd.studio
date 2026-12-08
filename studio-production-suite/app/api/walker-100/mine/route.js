@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { siteOrigin } from '../../../../lib/progress';
-import { buildCopy, classDay, getWalker100Db, WALKER100_TABLE } from '../../../../lib/walker100';
+import { buildCopy, classDay, getWalker100Db, readSettings, WALKER100_TABLE } from '../../../../lib/walker100';
 import { sessionFrom } from '../access';
 
 export const runtime = 'nodejs';
@@ -17,7 +17,8 @@ export async function GET(request) {
   const url = new URL(request.url);
   if (url.searchParams.get('download') !== '1') return NextResponse.json({ answers: data?.answers || null });
   if (!data) return NextResponse.json({ error: 'Submit the survey first.' }, { status: 404 });
-  const { html } = buildCopy({ name: data.name, answers: data.answers, handoutUrl: `${siteOrigin(request)}/walker-100/walker-100-sales-handout.pdf` });
+  const { defaultCommission } = await readSettings(db);
+  const { html } = buildCopy({ name: data.name, answers: data.answers, defaultCommission, handoutUrl: `${siteOrigin(request)}/walker-100/walker-100-sales-handout.pdf` });
   const page = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>My Walker 100 answers</title></head><body style="margin:24px">${html}</body></html>`;
   return new NextResponse(page, {
     headers: {

@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { sameOrigin, siteOrigin } from '../../../../lib/progress';
-import { classDay, cleanAnswers, getWalker100Db, sendCopyEmail, WALKER100_TABLE } from '../../../../lib/walker100';
+import { classDay, cleanAnswers, getWalker100Db, readSettings, sendCopyEmail, WALKER100_TABLE } from '../../../../lib/walker100';
 import { sessionFrom, surveyOpen } from '../access';
 
 export const runtime = 'nodejs';
@@ -24,7 +24,8 @@ export async function POST(request) {
   let emailed = false;
   if (raw.emailCopy !== false) {
     try {
-      await sendCopyEmail({ to: email, name, answers, handoutUrl: `${siteOrigin(request)}/walker-100/walker-100-sales-handout.pdf` });
+      const { defaultCommission } = await readSettings(db);
+      await sendCopyEmail({ to: email, name, answers, defaultCommission, handoutUrl: `${siteOrigin(request)}/walker-100/walker-100-sales-handout.pdf` });
       emailed = true;
     } catch {
       emailed = false;
