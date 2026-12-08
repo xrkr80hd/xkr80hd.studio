@@ -3,10 +3,11 @@ export const ADMIN_GROUPS = [
   {
     key: 'special',
     title: 'Special Pages',
-    note: 'Progress, Lets Gleaux',
+    note: 'Progress, Lets Gleaux, Walker 100',
     items: [
       { href: '/admin/progress', label: "Ashley's Progress", detail: 'Post updates and photos, invite family.', owner: true },
       { href: '/admin/gleaux', label: 'Lets Gleaux', detail: 'Player, free download, and counters.', owner: true },
+      { href: '/admin/walker-100', label: 'Walker 100 QR', detail: 'Big QR code for class, and the class results.', owner: true },
     ],
   },
   {

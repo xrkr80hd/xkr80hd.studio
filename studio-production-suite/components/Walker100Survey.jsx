@@ -38,9 +38,9 @@ function Money({ id, label, value, onChange }) {
   );
 }
 
-export default function Walker100Survey({ fontClass, offPreview, ready, session: initialSession, qrKey }) {
+export default function Walker100Survey({ fontClass, offPreview, ready, session: initialSession, qrKey, startOnResults }) {
   const [session, setSession] = useState(initialSession);
-  const [view, setView] = useState(initialSession ? 'survey' : qrKey ? 'signin' : 'gate');
+  const [view, setView] = useState(startOnResults ? 'results' : initialSession ? 'survey' : qrKey ? 'signin' : 'gate');
   const [step, setStep] = useState(0);
   const [a, setA] = useState(EMPTY);
   const [form, setForm] = useState({ email: '', name: '' });
