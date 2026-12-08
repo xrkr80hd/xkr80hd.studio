@@ -49,6 +49,7 @@ export default function Walker100Survey({ fontClass, offPreview, ready, session:
   const [emailed, setEmailed] = useState(null);
   const [submitted, setSubmitted] = useState(false);
   const [res, setRes] = useState(null);
+  const [tab, setTab] = useState('words');
 
   const set = (k, v) => setA((p) => ({ ...p, [k]: v }));
   const setIdx = (k, i, v) => setA((p) => ({ ...p, [k]: p[k].map((x, j) => (j === i ? v : x)) }));
@@ -151,10 +152,11 @@ export default function Walker100Survey({ fontClass, offPreview, ready, session:
   const mine = lesson(a, res?.defaultCommission ?? defaultCommission);
   const gap = Math.max(0, money(a.mtdTarget) - money(a.ytdActual));
   const until = session?.expiresAt ? new Date(session.expiresAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '';
-  const first = (session?.name || '').split(' ')[0];
   const page = { gate: '01', signin: '01', survey: `0${step + 2}`, done: '06', results: '06' }[view];
   const wordMax = res?.words?.[0]?.count || 1;
   const thingMax = res?.things?.[0]?.count || 1;
+  const cmp = res?.compare;
+  const themeMax = cmp?.themes?.[0]?.count || 1;
   const myWordCount = useMemo(() => {
     const w = a.word.trim().toLowerCase();
     return res?.words?.find((x) => x.label === w)?.count || 0;
@@ -278,7 +280,7 @@ export default function Walker100Survey({ fontClass, offPreview, ready, session:
 
           {view === 'done' ? (
             <div className={s.card}>
-              <h1 className={s.h1}>You&apos;re in{first ? `, ${first}` : ''}.</h1>
+              <h1 className={s.h1}>You&apos;re in.</h1>
               <div className={s.f}><span className={s.lab}>YOUR WORD FOR 2027</span><p className={s.word}>{a.word}</p></div>
               {mine.carsYear || mine.hourValue ? (
                 <p className={s.say}>
@@ -287,7 +289,7 @@ export default function Walker100Survey({ fontClass, offPreview, ready, session:
                 </p>
               ) : null}
               <p>
-                {emailed === false ? 'Saved. The email copy did not go out, so download it below.' : emailed ? <>A copy of your answers is on its way to <b>{session?.email}</b>.</> : 'Your answers are saved.'}
+                {emailed === false ? 'Saved. The email copy did not go out, so download it below.' : emailed ? 'A copy of your answers is on its way to your email.' : 'Your answers are saved.'}
                 {until ? <span className={s.note}> You can come back until {until}.</span> : null}
               </p>
               <div className={s.row}>
@@ -310,27 +312,49 @@ export default function Walker100Survey({ fontClass, offPreview, ready, session:
                     <div><b className={s.sm}>{res.words[0] ? cap(res.words[0].label) : '–'}</b><span className={s.note}>the room&apos;s top word</span></div>
                     {res.roomGoal ? <div><b className={s.sm}>{usd(res.roomGoal)}</b><span className={s.note}>the room&apos;s combined 2027 goal</span></div> : null}
                   </div>
-                  <div className={s.g2}>
-                    <div>
-                      <p className={s.lab}>OUR WORDS FOR 2027</p>
-                      <div className={s.cloud}>
-                        {res.words.length ? res.words.map((w) => (
-                          <span key={w.label} style={{ fontSize: `${16 + (28 * w.count) / wordMax}px`, opacity: 0.45 + (0.55 * w.count) / wordMax }}>{cap(w.label)}</span>
-                        )) : <span className={s.empty}>Waiting for the first answers…</span>}
-                      </div>
-                      {submitted && a.word ? <p className={s.note}>Your word, {cap(a.word.trim())}, is shared by {myWordCount > 1 ? `${myWordCount - 1} other${myWordCount > 2 ? 's' : ''}` : 'no one else yet'}.</p> : null}
-                    </div>
-                    <div>
-                      <p className={s.lab}>MOST EXPENSIVE THINGS IN SALES</p>
-                      <div className={s.rank}>
-                        {res.things.map((t) => (
-                          <div key={t.label}><p><i style={{ width: `${(100 * t.count) / thingMax}%` }} /><em>{cap(t.label)}</em></p><b>{t.count}</b></div>
-                        ))}
-                      </div>
-                    </div>
+                  <div className={s.tabs} role="tablist">
+                    {[['words', 'The words'], ['things', 'Most expensive'], ['meaning', 'What this means']].map(([k, label]) => (
+                      <button key={k} type="button" role="tab" aria-selected={tab === k} className={tab === k ? s.tabOn : ''} onClick={() => setTab(k)}>{label}</button>
+                    ))}
                   </div>
-                  <div style={{ marginTop: 18 }}>
-                    <p className={s.lab}>WHAT THIS MEANS</p>
+                  {tab === 'words' ? (
+                    <div className={s.g2}>
+                      <div>
+                        <div className={s.cloud}>
+                          {res.words.length ? res.words.map((w) => (
+                            <span key={w.label} style={{ fontSize: `${16 + (28 * w.count) / wordMax}px`, opacity: 0.45 + (0.55 * w.count) / wordMax }}>{cap(w.label)}</span>
+                          )) : <span className={s.empty}>Waiting for the first answers…</span>}
+                        </div>
+                        {submitted && a.word ? <p className={s.note}>Your word, {cap(a.word.trim())}, is shared by {myWordCount > 1 ? `${myWordCount - 1} other${myWordCount > 2 ? 's' : ''}` : 'no one else yet'}.</p> : null}
+                      </div>
+                      {cmp?.strongest ? (
+                        <div className={s.cmp}>
+                          <div className={s.duo}>
+                            <div><b>STRONGEST WORD</b><strong>{cap(cmp.strongest.label)}</strong><span>{cmp.strongest.count} of {res.count}, {cmp.strongest.share}%</span></div>
+                            {cmp.strongestTheme ? <div><b>STRONGEST THEME</b><strong>{cmp.strongestTheme.label}</strong><span>{cmp.strongestTheme.count} of {res.count}, {cmp.strongestTheme.share}%</span></div> : null}
+                          </div>
+                          {cmp.themes.length ? (
+                            <div className={s.rank}>
+                              {cmp.themes.slice(0, 5).map((t) => (
+                                <div key={t.label}><p><i style={{ width: `${(100 * t.count) / themeMax}%` }} /><em>{t.label}: {t.words.map(cap).join(', ')}</em></p><b>{t.count}</b></div>
+                              ))}
+                            </div>
+                          ) : null}
+                          {cmp.shared.length ? <p className={s.chips}><b>PICKED BY MORE THAN ONE</b>{cmp.shared.map((w) => <span key={w.label}>{cap(w.label)} ×{w.count}</span>)}</p> : null}
+                          {cmp.echoes.length ? <p className={s.chips}><b>WORDS BEHIND THE WORDS</b>{cmp.echoes.map((w) => <span key={w.label}>{w.label} ×{w.count}</span>)}</p> : null}
+                        </div>
+                      ) : null}
+                    </div>
+                  ) : null}
+                  {tab === 'things' ? (
+                    <div className={s.rank}>
+                      {res.things.length ? res.things.map((t) => (
+                        <div key={t.label}><p><i style={{ width: `${(100 * t.count) / thingMax}%` }} /><em>{cap(t.label)}</em></p><b>{t.count}</b></div>
+                      )) : <span className={s.empty}>Waiting for the first answers…</span>}
+                    </div>
+                  ) : null}
+                  {tab === 'meaning' ? (
+                  <div>
                     <div className={s.les}>
                       {submitted && mine.goal ? (
                         <div>
@@ -359,7 +383,8 @@ export default function Walker100Survey({ fontClass, offPreview, ready, session:
                       </div>
                     </div>
                   </div>
-                  <p className={s.note} style={{ marginTop: 12 }}>No names or emails show here. Your number and cost show on your phone only. Room totals show once {res.minForRoomGoal} or more people answer. Updates every 15 seconds.</p>
+                  ) : null}
+                  <p className={s.note} style={{ marginTop: 12 }}>No names or emails show anywhere in the results. Your number and cost show on your phone only. Room totals show once {res.minForRoomGoal} or more people answer. Updates every 15 seconds.</p>
                 </>
               ) : <p className={s.note}>{err || 'Loading the room…'}</p>}
               {res && err ? <p className={s.err}>{err}</p> : null}

@@ -12,7 +12,7 @@ export async function GET(request) {
   const db = getWalker100Db();
   if (!db) return NextResponse.json({ error: 'Results are unavailable right now.' }, { status: 503 });
   const day = classDay();
-  const { data, error } = await db.from(WALKER100_TABLE).select('answers').eq('class_day', day).limit(500);
+  const { data, error } = await db.from(WALKER100_TABLE).select('name, answers').eq('class_day', day).limit(500);
   if (error) return NextResponse.json({ error: 'Results are not set up yet.', needsSetup: true }, { status: 503 });
   const { defaultCommission } = await readSettings(db);
   return NextResponse.json({ day, defaultCommission, ...summarize(data || [], defaultCommission) });

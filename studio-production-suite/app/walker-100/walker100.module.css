@@ -81,3 +81,15 @@
 .les p{margin:4px 0 0}
 .les strong{font-size:22px}
 @media(max-width:700px){.les{grid-template-columns:minmax(0,1fr)}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 14px;border-bottom:2px solid #000}
+.tabs button{font:inherit;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;background:#efefef;color:#000;border:0;border-radius:4px 4px 0 0;padding:8px 14px;cursor:pointer}
+.tabs .tabOn{background:#000;color:#fff}
+.cmp{display:grid;gap:12px;align-content:start}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.duo > div{background:#000;color:#fff;padding:12px 14px}
+.duo b{display:block;font-size:11px;letter-spacing:.1em}
+.duo strong{display:block;font-size:clamp(24px,3.4vw,34px);line-height:1.1}
+.duo span{font-size:13px;opacity:.8}
+.chips{margin:0;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chips b{width:100%;font-size:11px;letter-spacing:.1em}
+.chips span{background:#efefef;padding:3px 8px;border-radius:4px;font-size:14px}

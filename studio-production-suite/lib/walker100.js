@@ -1,6 +1,7 @@
 import { createHmac, timingSafeEqual } from 'crypto';
 import { getPageVisibility, getPageVisibilityDb } from './page-visibility';
 import { cars, dollars, lesson } from './walker100-lesson';
+import { compareWords } from './walker100-words';
 
 export const WALKER100_TABLE = 'walker100_responses';
 export const WALKER100_PAGE_KEY = 'walker-100';
@@ -93,7 +94,8 @@ function lessonLines(a, defaultCommission) {
 }
 
 // followup: true for the June check-in email, which leads with "here's what you said".
-export function buildCopy({ name, answers, handoutUrl, defaultCommission = null, followup = false, day = '' }) {
+// No name and no email anywhere in the copy, by design.
+export function buildCopy({ answers, handoutUrl, defaultCommission = null, followup = false, day = '' }) {
   const a = answers;
   const gap = a.mtdTarget != null && a.ytdActual != null ? Math.max(0, a.mtdTarget - a.ytdActual) : null;
   const monthly = a.goal != null ? a.goal / 12 : null;
@@ -108,7 +110,6 @@ export function buildCopy({ name, answers, handoutUrl, defaultCommission = null,
     : lessonLines(a, defaultCommission);
   const lines = [
     `WALKER 100 — ${followup ? 'Your 6-month check-in' : 'Sales meeting handout'}`,
-    `${name}`,
     '',
     ...lessons.flatMap(([k, v]) => [k, v, '']),
     `My word for 2027: ${a.word}`,
@@ -134,8 +135,7 @@ export function buildCopy({ name, answers, handoutUrl, defaultCommission = null,
   const lessonHtml = lessons.map(([k, v]) => `<div style="background:#efefef;padding:10px 14px;margin:0 0 6px"><p style="font-size:12px;font-weight:bold;letter-spacing:1px;margin:0 0 2px">${esc(k)}</p><p style="margin:0">${esc(v)}</p></div>`).join('');
   const html = `<div style="font-family:Arial,Helvetica,sans-serif;color:#000;max-width:560px">
 <p style="display:inline-block;background:#000;color:#fff;font-size:11px;font-weight:bold;letter-spacing:3px;padding:4px 10px;margin:0 0 16px">WALKER 100</p>
-<h1 style="font-size:28px;line-height:1.1;margin:0 0 6px">${followup ? 'Your 6-month check-in' : 'Your sales meeting answers'}</h1>
-<p style="margin:0 0 18px;color:#555">${esc(name)}</p>
+<h1 style="font-size:28px;line-height:1.1;margin:0 0 18px">${followup ? 'Your 6-month check-in' : 'Your sales meeting answers'}</h1>
 <p style="font-size:12px;font-weight:bold;letter-spacing:1px;margin:0 0 6px">WHAT THIS MEANS</p>
 ${lessonHtml}
 <p style="font-size:12px;font-weight:bold;letter-spacing:1px;margin:18px 0 0">MY WORD FOR 2027</p>
@@ -156,9 +156,9 @@ function emailReady() {
   if (!process.env.RESEND_API_KEY || !process.env.PROGRESS_EMAIL_FROM) throw new Error('Email is not set up.');
 }
 
-export async function sendCopyEmail({ to, name, answers, handoutUrl, defaultCommission }) {
+export async function sendCopyEmail({ to, answers, handoutUrl, defaultCommission }) {
   emailReady();
-  const { html, text } = buildCopy({ name, answers, handoutUrl, defaultCommission });
+  const { html, text } = buildCopy({ answers, handoutUrl, defaultCommission });
   const response = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
@@ -174,7 +174,7 @@ export async function sendFollowups({ rows, handoutUrl, defaultCommission }) {
   let sent = 0;
   for (let i = 0; i < rows.length; i += 100) {
     const chunk = rows.slice(i, i + 100).map((r) => {
-      const { html, text } = buildCopy({ name: r.name, answers: r.answers, handoutUrl, defaultCommission, followup: true, day: r.class_day });
+      const { html, text } = buildCopy({ answers: r.answers, handoutUrl, defaultCommission, followup: true, day: r.class_day });
       return { from: process.env.PROGRESS_EMAIL_FROM, to: [r.email], subject: 'Walker 100: your 6-month check-in', html, text };
     });
     const response = await fetch('https://api.resend.com/emails/batch', {
@@ -215,7 +215,8 @@ export async function saveSettings({ defaultCommission }, db = getWalker100Db())
 
 const norm = (s) => String(s || '').trim().replace(/\s+/g, ' ').toLowerCase();
 
-// Class readout: words and "most expensive things" only. No names, no emails,
+// Class readout: words and "most expensive things" only. rows may carry names
+// (used only to keep names out of the word comparison); none are returned. No emails,
 // and income only as combined room totals once the room is big enough.
 export function summarize(rows, defaultCommission = null) {
   const words = {};
@@ -251,6 +252,7 @@ export function summarize(rows, defaultCommission = null) {
     roomHour: big ? Math.round(hourSum) : null,
     roomCarsMonth: carsCount >= MIN_FOR_GROUP_TOTAL ? Math.round(carsSum) : null,
     minForRoomGoal: MIN_FOR_GROUP_TOTAL,
+    compare: compareWords(rows),
   };
 }
 
