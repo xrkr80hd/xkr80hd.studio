@@ -93,3 +93,6 @@
 .chips{margin:0;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .chips b{width:100%;font-size:11px;letter-spacing:.1em}
 .chips span{background:#efefef;padding:3px 8px;border-radius:4px;font-size:14px}
+.credit{margin:14px 0 0;text-align:center;font-size:10px;line-height:1.7;letter-spacing:.08em;color:#777}
+.credit a{color:#777;text-decoration:none;border-bottom:1px solid #ccc}
+.credit a:hover{color:#000;border-color:#000}

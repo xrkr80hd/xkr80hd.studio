@@ -397,6 +397,9 @@ export default function Walker100Survey({ fontClass, offPreview, ready, session:
           ) : null}
         </div>
         <div className={s.foot}><span>SALES MEETING HANDOUT</span><span>{page}</span></div>
+        {view === 'done' || view === 'results' ? (
+          <p className={s.credit}>This portion of the website was created, hosted, and cared for by xrkr80hd<br /><a href="https://xrkr80hd.studio">https://xrkr80hd.studio</a></p>
+        ) : null}
       </div>
     </div>
   );
