@@ -7,10 +7,11 @@ import { ADMIN_SESSION_COOKIE, isAdminSessionValid, isVisitorView } from './admi
 export const PAGE_VISIBILITY_TABLE = 'site_page_visibility';
 
 // Public pages that can be switched on/off from the admin dashboard.
-// Anything missing from the database counts as ON.
+// Anything missing from the database counts as ON, unless the page sets defaultOn: false.
 export const PAGE_SWITCHES = [
   { key: 'lets-gleaux', label: 'Lets Gleaux', path: '/lets-gleaux', group: 'special' },
   { key: 'progress', label: "Ashley's Progress", path: '/progress', group: 'special' },
+  { key: 'walker-100', label: 'Walker 100 Survey', path: '/walker-100', group: 'special', defaultOn: false },
   { key: 'local-legends-archive', label: 'Legends', path: '/local-legends-archive', group: 'site' },
   { key: 'your-local-scene', label: 'Scene', path: '/your-local-scene', group: 'site' },
   { key: 'your-local-artists', label: 'Artists', path: '/your-local-artists', group: 'site' },
@@ -46,7 +47,7 @@ export function getPageVisibilityDb() {
 // Returns { ready, enabled: { [key]: boolean } }. Never throws: if the table
 // is missing or Supabase is down, every page stays ON.
 export async function readPageVisibility() {
-  const enabled = Object.fromEntries(PAGE_SWITCHES.map((page) => [page.key, true]));
+  const enabled = Object.fromEntries(PAGE_SWITCHES.map((page) => [page.key, page.defaultOn !== false]));
   const db = getPageVisibilityDb();
   if (!db) return { ready: false, enabled };
   try {
