@@ -12,13 +12,13 @@ export async function GET(request) {
   if (!session) return NextResponse.json({ error: 'Your session ended. Scan the QR code again.', signedOut: true }, { status: 401 });
   const db = getWalker100Db();
   if (!db) return NextResponse.json({ error: 'Unavailable right now.' }, { status: 503 });
-  const { data, error } = await db.from(WALKER100_TABLE).select('answers').eq('class_day', classDay()).eq('email', session.email).maybeSingle();
+  const { data, error } = await db.from(WALKER100_TABLE).select('name, answers').eq('class_day', classDay()).eq('email', session.email).maybeSingle();
   if (error) return NextResponse.json({ error: 'Not set up yet.' }, { status: 503 });
   const url = new URL(request.url);
   if (url.searchParams.get('download') !== '1') return NextResponse.json({ answers: data?.answers || null });
   if (!data) return NextResponse.json({ error: 'Submit the survey first.' }, { status: 404 });
   const { defaultCommission } = await readSettings(db);
-  const { html } = buildCopy({ answers: data.answers, defaultCommission, handoutUrl: `${siteOrigin(request)}/walker-100/walker-100-sales-handout.pdf` });
+  const { html } = buildCopy({ name: data.name, answers: data.answers, defaultCommission, handoutUrl: `${siteOrigin(request)}/walker-100/walker-100-sales-handout.pdf` });
   const page = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>My Walker 100 answers</title></head><body style="margin:24px">${html}</body></html>`;
   return new NextResponse(page, {
     headers: {

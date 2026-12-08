@@ -1,6 +1,6 @@
 import { createHmac, timingSafeEqual } from 'crypto';
 import { getPageVisibility, getPageVisibilityDb } from './page-visibility';
-import { cars, dollars, lesson } from './walker100-lesson';
+import { cars, dollars, lesson, PRIVACY } from './walker100-lesson';
 import { compareWords } from './walker100-words';
 
 export const WALKER100_TABLE = 'walker100_responses';
@@ -94,8 +94,8 @@ function lessonLines(a, defaultCommission) {
 }
 
 // followup: true for the June check-in email, which leads with "here's what you said".
-// No name and no email anywhere in the copy, by design.
-export function buildCopy({ answers, handoutUrl, defaultCommission = null, followup = false, day = '' }) {
+// Each person's own copy (only they get it), so it carries their name.
+export function buildCopy({ name = '', answers, handoutUrl, defaultCommission = null, followup = false, day = '' }) {
   const a = answers;
   const gap = a.mtdTarget != null && a.ytdActual != null ? Math.max(0, a.mtdTarget - a.ytdActual) : null;
   const monthly = a.goal != null ? a.goal / 12 : null;
@@ -110,6 +110,7 @@ export function buildCopy({ answers, handoutUrl, defaultCommission = null, follo
     : lessonLines(a, defaultCommission);
   const lines = [
     `WALKER 100 — ${followup ? 'Your 6-month check-in' : 'Sales meeting handout'}`,
+    `${name}`,
     '',
     ...lessons.flatMap(([k, v]) => [k, v, '']),
     `My word for 2027: ${a.word}`,
@@ -130,12 +131,15 @@ export function buildCopy({ answers, handoutUrl, defaultCommission = null, follo
     `Wasted time (income gap): ${usd(gap)}`,
     '',
     `Handout: ${handoutUrl}`,
+    '',
+    PRIVACY,
   ];
   const row = (k, v) => `<tr><td style="padding:6px 10px;background:#efefef;font-size:12px;font-weight:bold;letter-spacing:1px">${esc(k)}</td><td style="padding:6px 10px;text-align:right">${esc(v)}</td></tr>`;
   const lessonHtml = lessons.map(([k, v]) => `<div style="background:#efefef;padding:10px 14px;margin:0 0 6px"><p style="font-size:12px;font-weight:bold;letter-spacing:1px;margin:0 0 2px">${esc(k)}</p><p style="margin:0">${esc(v)}</p></div>`).join('');
   const html = `<div style="font-family:Arial,Helvetica,sans-serif;color:#000;max-width:560px">
 <p style="display:inline-block;background:#000;color:#fff;font-size:11px;font-weight:bold;letter-spacing:3px;padding:4px 10px;margin:0 0 16px">WALKER 100</p>
-<h1 style="font-size:28px;line-height:1.1;margin:0 0 18px">${followup ? 'Your 6-month check-in' : 'Your sales meeting answers'}</h1>
+<h1 style="font-size:28px;line-height:1.1;margin:0 0 6px">${followup ? 'Your 6-month check-in' : 'Your sales meeting answers'}</h1>
+<p style="margin:0 0 18px;color:#555">${esc(name)}</p>
 <p style="font-size:12px;font-weight:bold;letter-spacing:1px;margin:0 0 6px">WHAT THIS MEANS</p>
 ${lessonHtml}
 <p style="font-size:12px;font-weight:bold;letter-spacing:1px;margin:18px 0 0">MY WORD FOR 2027</p>
@@ -147,6 +151,7 @@ ${lessonHtml}
 <p style="font-size:12px;font-weight:bold;letter-spacing:1px;margin:0 0 6px">THE INCOME JUSTIFICATION AUDIT</p>
 <table style="border-collapse:separate;border-spacing:0 3px;width:100%">${row('2027 ANNUAL GOAL', usd(a.goal))}${row('MONTHLY TARGET', usd(monthly))}${MONTHS.map((m, i) => row(m, usd(a.months[i]))).join('')}${row('6-MONTH PROJECTION', usd(a.projection))}${row('MONTH-TO-DATE TARGET', usd(a.mtdTarget))}${row('YEAR-TO-DATE ACTUAL', usd(a.ytdActual))}${row('WASTED TIME (INCOME GAP)', usd(gap))}</table>
 <p style="margin:20px 0"><a href="${esc(handoutUrl)}" style="display:inline-block;background:#000;color:#fff;font-weight:bold;text-decoration:none;padding:12px 20px;border-radius:4px">Download the handout</a></p>
+<p style="font-size:13px;color:#555;border-top:1px solid #000;padding-top:10px">${esc(PRIVACY)}</p>
 <p style="font-size:13px;color:#555">“The highest level of selling is earning someone’s trust and giving them every reason to be glad they gave their business to you.” — Cortez Lilly</p>
 </div>`;
   return { html, text: lines.join('\n') };
@@ -156,9 +161,9 @@ function emailReady() {
   if (!process.env.RESEND_API_KEY || !process.env.PROGRESS_EMAIL_FROM) throw new Error('Email is not set up.');
 }
 
-export async function sendCopyEmail({ to, answers, handoutUrl, defaultCommission }) {
+export async function sendCopyEmail({ to, name, answers, handoutUrl, defaultCommission }) {
   emailReady();
-  const { html, text } = buildCopy({ answers, handoutUrl, defaultCommission });
+  const { html, text } = buildCopy({ name, answers, handoutUrl, defaultCommission });
   const response = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
@@ -174,7 +179,7 @@ export async function sendFollowups({ rows, handoutUrl, defaultCommission }) {
   let sent = 0;
   for (let i = 0; i < rows.length; i += 100) {
     const chunk = rows.slice(i, i + 100).map((r) => {
-      const { html, text } = buildCopy({ answers: r.answers, handoutUrl, defaultCommission, followup: true, day: r.class_day });
+      const { html, text } = buildCopy({ name: r.name, answers: r.answers, handoutUrl, defaultCommission, followup: true, day: r.class_day });
       return { from: process.env.PROGRESS_EMAIL_FROM, to: [r.email], subject: 'Walker 100: your 6-month check-in', html, text };
     });
     const response = await fetch('https://api.resend.com/emails/batch', {

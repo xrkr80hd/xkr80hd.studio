@@ -25,7 +25,7 @@ export async function POST(request) {
   if (raw.emailCopy !== false) {
     try {
       const { defaultCommission } = await readSettings(db);
-      await sendCopyEmail({ to: email, answers, defaultCommission, handoutUrl: `${siteOrigin(request)}/walker-100/walker-100-sales-handout.pdf` });
+      await sendCopyEmail({ to: email, name, answers, defaultCommission, handoutUrl: `${siteOrigin(request)}/walker-100/walker-100-sales-handout.pdf` });
       emailed = true;
     } catch {
       emailed = false;

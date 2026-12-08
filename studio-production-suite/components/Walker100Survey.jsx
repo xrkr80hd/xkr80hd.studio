@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import s from '../app/walker-100/walker100.module.css';
-import { cars, DEFAULT_HOURS, DEFAULT_WEEKS, dollars, lesson } from '../lib/walker100-lesson';
+import { cars, DEFAULT_HOURS, DEFAULT_WEEKS, dollars, lesson, PRIVACY } from '../lib/walker100-lesson';
 
 const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
 const HANDOUT = '/walker-100/walker-100-sales-handout.pdf';
@@ -155,6 +155,7 @@ export default function Walker100Survey({ fontClass, offPreview, ready, session:
   const page = { gate: '01', signin: '01', survey: `0${step + 2}`, done: '06', results: '06' }[view];
   const wordMax = res?.words?.[0]?.count || 1;
   const thingMax = res?.things?.[0]?.count || 1;
+  const first = (session?.name || '').split(' ')[0];
   const cmp = res?.compare;
   const themeMax = cmp?.themes?.[0]?.count || 1;
   const myWordCount = useMemo(() => {
@@ -191,7 +192,7 @@ export default function Walker100Survey({ fontClass, offPreview, ready, session:
                     <label className={s.lab} htmlFor="w100-name" style={{ marginTop: 14 }}>NAME</label>
                     <input id="w100-name" autoComplete="name" required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
                     <div className={s.row}><button className={s.btn} type="submit" disabled={busy}>{busy ? 'Starting…' : 'Start the survey'}</button></div>
-                    <p className={s.note}>No password. You stay in for 3 hours.</p>
+                    <p className={s.note}>No password. You stay in for 3 hours. {PRIVACY}</p>
                     <p className={s.err}>{err}</p>
                   </form>
                 )}
@@ -245,7 +246,7 @@ export default function Walker100Survey({ fontClass, offPreview, ready, session:
                       <div key={m}><span>{m}</span><input inputMode="decimal" aria-label={`${m} amount`} placeholder="$" value={a.months[i]} onChange={(e) => setIdx('months', i, e.target.value)} /></div>
                     ))}
                   </div>
-                  <p className={s.note}>Private. Your income numbers are in your own copy only and never show by name on the class screen.</p>
+                  <p className={s.note}>{PRIVACY}</p>
                 </div>
               ) : null}
               {step === 3 ? (
@@ -280,7 +281,7 @@ export default function Walker100Survey({ fontClass, offPreview, ready, session:
 
           {view === 'done' ? (
             <div className={s.card}>
-              <h1 className={s.h1}>You&apos;re in.</h1>
+              <h1 className={s.h1}>You&apos;re in{first ? `, ${first}` : ''}.</h1>
               <div className={s.f}><span className={s.lab}>YOUR WORD FOR 2027</span><p className={s.word}>{a.word}</p></div>
               {mine.carsYear || mine.hourValue ? (
                 <p className={s.say}>
@@ -289,9 +290,10 @@ export default function Walker100Survey({ fontClass, offPreview, ready, session:
                 </p>
               ) : null}
               <p>
-                {emailed === false ? 'Saved. The email copy did not go out, so download it below.' : emailed ? 'A copy of your answers is on its way to your email.' : 'Your answers are saved.'}
+                {emailed === false ? 'Saved. The email copy did not go out, so download it below.' : emailed ? <>A copy of your answers is on its way to <b>{session?.email}</b>.</> : 'Your answers are saved.'}
                 {until ? <span className={s.note}> You can come back until {until}.</span> : null}
               </p>
+              <p className={s.note}>{PRIVACY}</p>
               <div className={s.row}>
                 <button type="button" className={s.btn} onClick={() => setView('results')}>See class results</button>
                 <a className={`${s.btn} ${s.ghost}`} href="/api/walker-100/mine?download=1">Download my answers</a>
@@ -384,7 +386,7 @@ export default function Walker100Survey({ fontClass, offPreview, ready, session:
                     </div>
                   </div>
                   ) : null}
-                  <p className={s.note} style={{ marginTop: 12 }}>No names or emails show anywhere in the results. Your number and cost show on your phone only. Room totals show once {res.minForRoomGoal} or more people answer. Updates every 15 seconds.</p>
+                  <p className={s.note} style={{ marginTop: 12 }}>No names or emails show on the class results. Your number and cost show on your phone only. Room totals show once {res.minForRoomGoal} or more people answer. Updates every 15 seconds.</p>
                 </>
               ) : <p className={s.note}>{err || 'Loading the room…'}</p>}
               {res && err ? <p className={s.err}>{err}</p> : null}

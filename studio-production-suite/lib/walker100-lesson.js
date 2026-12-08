@@ -1,6 +1,9 @@
 // "What this means": turns one person's answers into their number and their cost.
 // No server imports, so the survey page and the emails share the same math.
 
+// Shown before they answer, after they submit, and in their copy.
+export const PRIVACY = 'Your answers are private. Only management sees individual answers. Classmates only see the room\u2019s combined results, with no names.';
+
 export const DEFAULT_WEEKS = 50;
 export const DEFAULT_HOURS = 50;
 export const DAYS_A_WEEK = 5;
