@@ -6,7 +6,8 @@ let graph = null;
 let cache = { at: -1, bands: null };
 const peaks = { red: 60, green: 60, blue: 60, yellow: 60 };
 
-// createMediaElementSource can only run once per <audio>, and only after a tap.
+// Call this right inside the play tap: iPhones only start audio graphs during a tap.
+// createMediaElementSource can only run once per <audio>.
 export function connectMerryAudio(audioEl) {
   if (!audioEl) return null;
   if (graph?.el === audioEl) {
@@ -30,11 +31,32 @@ export function connectMerryAudio(audioEl) {
   }
 }
 
+let silentFrames = 0;
+
+// Some phones play the track but hand the analyser nothing but zeros.
+// Then the lights fake it: a steady party beat built from the track's own clock.
+function fakeBands(t) {
+  const beat = (t * 2.1) % 1; // about 126 beats a minute
+  const kick = Math.exp(-beat * 6);
+  const wob = (k) => 0.5 + 0.5 * Math.sin(t * k + Math.sin(t * k * 0.37) * 2);
+  return { red: kick, green: 0.35 + 0.65 * wob(3.1) * (0.6 + kick * 0.4), blue: 0.3 + 0.7 * wob(4.7), yellow: 0.25 + 0.75 * wob(7.3) };
+}
+
 // Returns { red, green, blue, yellow } from 0 to 1, or null when nothing is playing.
 export function readMerryBands(audioEl, now) {
-  if (!graph || graph.el !== audioEl || audioEl.paused) return null;
+  if (!audioEl || audioEl.paused) return null;
   if (cache.at === now) return cache.bands;
+  if (!graph || graph.el !== audioEl || graph.ctx.state !== 'running' || silentFrames > 20) {
+    if (graph && graph.el === audioEl && graph.ctx.state === 'running' && silentFrames > 20) {
+      // keep checking now and then in case real data shows up
+      graph.analyser.getByteFrequencyData(graph.bins);
+      if (graph.bins.some((v) => v > 0)) silentFrames = 0;
+    }
+    cache = { at: now, bands: fakeBands(audioEl.currentTime || 0) };
+    return cache.bands;
+  }
   graph.analyser.getByteFrequencyData(graph.bins);
+  if (graph.bins.every((v) => v === 0)) { silentFrames += 1; } else { silentFrames = 0; }
   const bands = {};
   for (const [color, [from, to]] of Object.entries(BANDS)) {
     let sum = 0;

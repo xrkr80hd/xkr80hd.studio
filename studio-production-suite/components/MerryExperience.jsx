@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import styles from '../app/merry-chrih-muss/merry.module.css';
 import MerryBulbs from './MerryBulbs';
+import { connectMerryAudio } from '../lib/merry-audio';
 import MerrySleighRun from './MerrySleighRun';
 
 function clock(value) {
@@ -72,6 +73,7 @@ export default function MerryExperience({ fontClass = '', title, artist, audioSr
   async function play() {
     const el = audio.current; if (!el) return;
     setStatus('');
+    connectMerryAudio(el); // must happen during the tap, before play(), for iPhones
     try { el.volume = volume / 100; await el.play(); setTransport('play'); }
     catch { setStatus('Playback could not start. Tap play to try again.'); }
   }
@@ -138,6 +140,8 @@ export default function MerryExperience({ fontClass = '', title, artist, audioSr
           <a className={`${styles.btn} ${styles.download}`} href={audioSrc} download={downloadName} aria-label={`Download ${title}`} title="Download the track"><Icon type="download" /></a>
         </div>
 
+        <p className={styles.grab}>Grab the track, it's free! Tap the candy cane button.</p>
+
         <div className={styles.volumeWrap}>
           <span className={styles.volLabel}>VOL {String(volume).padStart(2, '0')}</span>
           <div className={styles.volMeter} aria-hidden="true"><span style={{ width: `${volume}%` }} /></div>
@@ -155,7 +159,7 @@ export default function MerryExperience({ fontClass = '', title, artist, audioSr
 
     {/* SLOT: music video. Set videoSrc in lib/merry-chrih-muss.js. */}
     <section className={styles.videoSection} aria-label={`${title} video`} data-slot="video">
-      <div className={styles.sectionLabel}><span>02 / THE VIDEO</span><span>FREE DOWNLOAD ABOVE · YOURS TO KEEP</span></div>
+      <div className={styles.sectionLabel}><span>Watch the video</span></div>
       {videoSrc
         ? <video className={styles.video} src={videoSrc} poster={videoPoster || undefined} controls playsInline preload="metadata" />
         : <div className={styles.videoPlaceholder} aria-hidden="true"><span className={styles.reel} /></div>}

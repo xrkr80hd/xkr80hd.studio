@@ -37,7 +37,7 @@ export default function MerryBulbs({ audioRef, playing }) {
       if (!el) return;
       const prev = s.levels[i];
       // quick on, slower fade off, like a real bulb
-      const next = level > prev ? level : prev * 0.82 + level * 0.18;
+      const next = level > prev ? level : prev * 0.6 + level * 0.4; // snap on, quick fade
       s.levels[i] = next;
       el.style.setProperty('--lit', next.toFixed(3));
     }
@@ -65,8 +65,8 @@ export default function MerryBulbs({ audioRef, playing }) {
         if (b.c === 'dud') { setBulb(i, band.red > 0.97 && Math.random() < 0.15 ? 0.7 : 0); return; }
         const n = COUNTS[b.c];
         const rank = (RANKS[i] + s.shift) % n;
-        const need = 0.25 + (rank / n) * 0.65; // lower ranks light first
-        const lvl = reduced ? 0.6 + band[b.c] * 0.4 : band[b.c] >= need ? 0.55 + band[b.c] * 0.45 : 0.08;
+        const need = 0.2 + (rank / n) * 0.7; // lower ranks light first
+        const lvl = reduced ? 0.6 + band[b.c] * 0.4 : band[b.c] >= need ? 0.75 + band[b.c] * 0.25 : 0;
         setBulb(i, lvl);
       });
     }

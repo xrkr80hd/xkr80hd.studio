@@ -5,10 +5,10 @@ import styles from '../app/merry-chrih-muss/merry.module.css';
 
 // "Sleigh Run": an original, tiny pseudo-3D racing scene drawn on a low-res canvas
 // and scaled up with crisp pixels. Handheld 4-shade green, plus loud Christmas colors.
-const W = 192;
-const H = 44;
-const HORIZON = 13;
-const PAL = { d0: '#0f380f', d1: '#306230', d2: '#8bac0f', d3: '#9bbc0f', red: '#ff2a2a', yel: '#ffe14a', blu: '#3d8bff', wht: '#f4ffe8' };
+const W = 128; // low res on purpose: big chunky pixels you can see on a phone
+const H = 30;
+const HORIZON = 9;
+const PAL = { d0: '#071a07', d1: '#1f5a1f', d2: '#8bc34a', d3: '#c8f07a', red: '#ff2a2a', yel: '#ffe14a', blu: '#3d8bff', wht: '#f4ffe8' };
 const LIGHTS = [PAL.red, PAL.yel, PAL.blu, '#22ff5a'];
 
 // Sprites as rows of palette keys ('.' = empty).
@@ -79,7 +79,7 @@ export default function MerrySleighRun({ audioRef, playing }) {
     if (!ctx) return undefined;
     const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     const s = sim.current;
-    s.snow ||= Array.from({ length: 28 }, () => ({ x: Math.random() * W, y: Math.random() * H, v: 0.2 + Math.random() * 0.4 }));
+    s.snow ||= Array.from({ length: 16 }, () => ({ x: Math.random() * W, y: Math.random() * H, v: 0.2 + Math.random() * 0.4 }));
     let raf = 0;
     let last = 0;
 
@@ -87,13 +87,13 @@ export default function MerrySleighRun({ audioRef, playing }) {
       // sky + stars
       ctx.fillStyle = PAL.d0; ctx.fillRect(0, 0, W, HORIZON);
       ctx.fillStyle = PAL.d1;
-      for (let i = 0; i < 12; i += 1) ctx.fillRect((i * 37 + 11) % W, (i * 7) % (HORIZON - 3), 1, 1);
+      for (let i = 0; i < 9; i += 1) ctx.fillRect((i * 37 + 11) % W, (i * 5) % (HORIZON - 3), 1, 1);
       // moon
-      ctx.fillStyle = PAL.d3; ctx.fillRect(160, 2, 5, 5); ctx.fillStyle = PAL.d0; ctx.fillRect(162, 2, 3, 3);
+      ctx.fillStyle = PAL.d3; ctx.fillRect(110, 1, 4, 4); ctx.fillStyle = PAL.d0; ctx.fillRect(112, 1, 2, 2);
       // far hills
       ctx.fillStyle = PAL.d1;
       for (let x = 0; x < W; x += 1) {
-        const hh = 3 + Math.round(2 * Math.sin((x + s.curve * 40) / 14) + Math.sin((x + s.curve * 60) / 5));
+        const hh = 2 + Math.round(1.5 * Math.sin((x + s.curve * 30) / 10) + Math.sin((x + s.curve * 40) / 4));
         ctx.fillRect(x, HORIZON - hh, 1, hh);
       }
 
@@ -104,8 +104,8 @@ export default function MerrySleighRun({ audioRef, playing }) {
         const p = (y - HORIZON + 1) / (H - HORIZON); // 0 far .. 1 near
         const z = 1 / p;
         dx += s.curve * (1 - p) * 0.9;
-        cx = W / 2 + dx * 6;
-        const half = 6 + p * 78;
+        cx = W / 2 + dx * 4;
+        const half = 4 + p * 50;
         const stripe = Math.floor(z * 3 + s.pos * 6) % 2 === 0;
         ctx.fillStyle = stripe ? PAL.d3 : PAL.d2; // snowy fields
         ctx.fillRect(0, y, W, 1);
@@ -125,16 +125,16 @@ export default function MerrySleighRun({ audioRef, playing }) {
         const p = Math.min(1, 1.4 / dist);
         const y = HORIZON + p * (H - HORIZON);
         if (y > H + 6) continue;
-        const off = (8 + p * 92) * (seg % 2 === 0 ? -1 : 1);
-        const x = W / 2 + s.curve * (1 - p) * 30 + off;
+        const off = (5 + p * 60) * (seg % 2 === 0 ? -1 : 1);
+        const x = W / 2 + s.curve * (1 - p) * 20 + off;
         if (seg % 3 === 0) drawHouse(ctx, x, y, p * 1.6, t, seg % 4);
         else drawTree(ctx, x, y, p * 1.6, t);
       }
 
       // the sleigh, bouncing on the beat
       const bob = Math.round(Math.sin(t / 120) * 0.6 - s.bounce * 3);
-      drawSprite(ctx, SLEIGH, W / 2 - 7 - s.curve * 4, H - 15 + bob);
-      if (beat) { ctx.fillStyle = PAL.yel; ctx.fillRect(W / 2 + 7 - s.curve * 4, H - 11 + bob, 2, 1); }
+      drawSprite(ctx, SLEIGH, W / 2 - 7 - s.curve * 3, H - 10 + bob);
+      if (beat) { ctx.fillStyle = PAL.yel; ctx.fillRect(W / 2 + 7 - s.curve * 3, H - 6 + bob, 2, 1); }
 
       // snow
       ctx.fillStyle = PAL.wht;
