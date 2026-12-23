@@ -2,13 +2,15 @@
 // To swap in Trav's art later, drop the file in that folder and set the path here.
 export const MERRY = {
   title: 'Merry Chrih-Muss',
-  artist: 'XRKR.80HD',
+  artist: 'XRKR80HD',
   audioSrc: '/assets/merry-chrih-muss/merry-chrih-muss.mp3',
   downloadName: 'Merry-Chrih-Muss - XRKR80HD.mp3',
   // Animated lit-up title that hangs above the player (.webm/.mp4 or .gif/.png/.webp). null = built-in placeholder.
   titleArt: null,
-  // Player skin image from ChatGPT (like the Gleaux player-skin.png). null = built-in Christmas player.
-  playerSkin: null,
+  // Player skin: a wide image with the center screen cut out (transparent), like XRKR Radio's skin.
+  // The track readout is drawn inside skinWindow (percent insets from each edge of the image).
+  playerSkin: '/assets/merry-chrih-muss/merry-radio-skin.svg',
+  skinWindow: { left: '18.2%', right: '18.2%', top: '30.5%', bottom: '28%' },
   // Music video (.mp4). null = "video coming soon" slot.
   videoSrc: null,
   videoPoster: null,

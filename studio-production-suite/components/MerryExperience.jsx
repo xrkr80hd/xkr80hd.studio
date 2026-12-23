@@ -2,9 +2,9 @@
 import { useRef, useState } from 'react';
 import styles from '../app/merry-chrih-muss/merry.module.css';
 
-function time(value) {
-  const s = Math.floor(Number.isFinite(value) ? value : 0);
-  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+function clock(value) {
+  const s = Math.max(0, Math.floor(Number.isFinite(value) ? value : 0));
+  return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
 }
 
 function Icon({ type }) {
@@ -51,40 +51,48 @@ function TitleArt({ src, title }) {
   </div>;
 }
 
-export default function MerryExperience({ fontClass = '', title, artist, audioSrc, downloadName, titleArt, playerSkin, videoSrc, videoPoster }) {
+export default function MerryExperience({ fontClass = '', title, artist, audioSrc, downloadName, titleArt, playerSkin, skinWindow, videoSrc, videoPoster }) {
   const audio = useRef(null);
   const [playing, setPlaying] = useState(false);
+  const [transport, setTransport] = useState(null);
+  const [loop, setLoop] = useState(false);
   const [current, setCurrent] = useState(0);
   const [duration, setDuration] = useState(0);
-  const [volume, setVolume] = useState(0.8);
-  const [muted, setMuted] = useState(false);
+  const [volume, setVolume] = useState(82);
   const [status, setStatus] = useState('');
   const pct = duration > 0 ? Math.min(100, (current / duration) * 100) : 0;
 
-  async function toggle() {
-    const el = audio.current;
-    if (!el) return;
-    if (playing) { el.pause(); return; }
+  async function play() {
+    const el = audio.current; if (!el) return;
     setStatus('');
-    try { el.volume = volume; await el.play(); }
+    try { el.volume = volume / 100; await el.play(); setTransport('play'); }
     catch { setStatus('Playback could not start. Tap play to try again.'); }
   }
   function stop() {
     const el = audio.current; if (!el) return;
-    el.pause(); el.currentTime = 0; setCurrent(0); setPlaying(false);
+    el.pause(); el.currentTime = 0; setCurrent(0); setTransport('stop');
   }
+  function seekBy(delta) {
+    const el = audio.current; if (!el) return;
+    const max = Number.isFinite(el.duration) ? el.duration : Infinity;
+    el.currentTime = Math.min(max, Math.max(0, (el.currentTime || 0) + delta));
+  }
+  // Only one track on this disc, so previous/next start it over.
   function restart() {
     const el = audio.current; if (!el) return;
     el.currentTime = 0; setCurrent(0);
+    if (!playing) play();
+  }
+  function seekTo(event) {
+    const el = audio.current; if (!el || !duration) return;
+    const box = event.currentTarget.getBoundingClientRect();
+    el.currentTime = Math.min(1, Math.max(0, (event.clientX - box.left) / box.width)) * duration;
   }
   function changeVolume(value) {
-    setVolume(value); setMuted(value === 0);
-    if (audio.current) { audio.current.volume = value; audio.current.muted = value === 0; }
+    setVolume(value);
+    if (audio.current) audio.current.volume = value / 100;
   }
-  function toggleMute() {
-    const next = !muted; setMuted(next);
-    if (audio.current) audio.current.muted = next;
-  }
+  const win = skinWindow || {};
 
   return <div className={`${styles.page} ${fontClass}`}>
     <div className={styles.snow} aria-hidden="true" />
@@ -94,49 +102,43 @@ export default function MerryExperience({ fontClass = '', title, artist, audioSr
     <section className={styles.stage} aria-label={`${title} player`}>
       <TitleArt src={titleArt} title={title} />
 
-      {/* SLOT: Trav's player skin image. Set playerSkin in lib/merry-chrih-muss.js. */}
-      <div className={styles.playerWrap}>
-      <LightString count={16} className={styles.playerLightsTop} />
-      <div className={`${styles.player} ${playerSkin ? styles.skinned : ''}`} style={playerSkin ? { '--skin': `url(${playerSkin})` } : undefined} data-slot="player-skin">
-        <div className={styles.display}>
-          <div className={styles.readout}>
-            <span className={styles.readoutTop}>{playing ? '♪ NOW PLAYING' : current > 0 ? 'PAUSED' : 'READY'} · TRK 01/01</span>
-            <strong>{title}</strong>
-            <span className={styles.readoutArtist}>{artist}</span>
-          </div>
-          <div className={`${styles.eq} ${playing ? styles.eqOn : ''}`} aria-hidden="true">
-            {[60, 90, 45, 100, 70, 85, 50, 95, 65, 80].map((h, i) => <i key={i} style={{ '--h': `${h}%`, '--d': `${i * 0.07}s` }} />)}
+      <div className={styles.radio}>
+        {/* SLOT: player skin with the center screen cut out. Set playerSkin + skinWindow in lib/merry-chrih-muss.js. */}
+        <div className={styles.skin} data-slot="player-skin">
+          <img className={styles.skinImage} src={playerSkin} alt="Merry Chrih-Muss Radio player" />
+          <div className={styles.display} style={{ left: win.left, right: win.right, top: win.top, bottom: win.bottom }}>
+            <p className={styles.dispStatus}>{playing ? 'PLAY' : transport === 'stop' ? 'STOP' : current > 0 ? 'PAUSE' : 'PLAY'} DISC 01 TRK 01/01</p>
+            <p className={styles.dispNow}><span className={styles.dispArtist}>{artist}</span><span className={styles.dispSep}> - </span><strong>{title.toUpperCase()}</strong></p>
+            <div className={styles.dispProgress}>
+              <span>{clock(current)}</span>
+              <div className={styles.dispTrack} onClick={seekTo} role="presentation"><span style={{ width: `${pct}%` }} /></div>
+              <span>{clock(duration)}</span>
+            </div>
           </div>
         </div>
 
-        <div className={styles.progress}>
-          <span>{time(current)}</span>
-          <input aria-label="Track position" type="range" min="0" max={Number.isFinite(duration) ? duration : 0} step="0.1"
-            value={Math.min(current, Number.isFinite(duration) ? duration : 0)} disabled={!duration}
-            style={{ '--progress': `${pct}%` }}
-            onChange={(e) => { const v = Number(e.target.value); audio.current.currentTime = v; setCurrent(v); }} />
-          <span>{time(duration)}</span>
+        <div className={styles.buttons} role="group" aria-label="Merry Chrih-Muss Radio controls">
+          <button type="button" className={styles.btn} aria-label="Back 10 seconds" onClick={() => seekBy(-10)}>{'<<'}</button>
+          <button type="button" className={styles.btn} aria-label="Previous track (starts it over)" onClick={restart}>{'<'}</button>
+          <button type="button" className={`${styles.btn} ${playing ? styles.isPlaying : ''}`} aria-label={playing ? 'Pause' : 'Play'} onClick={() => (playing ? audio.current.pause() : play())}>{playing ? '\u275A\u275A' : '\u25B6'}</button>
+          <button type="button" className={`${styles.btn} ${transport === 'stop' && !playing ? styles.isStopped : ''}`} aria-label="Stop" onClick={stop}>{'\u25A0'}</button>
+          <button type="button" className={styles.btn} aria-label="Next track (starts it over)" onClick={restart}>{'>'}</button>
+          <button type="button" className={styles.btn} aria-label="Forward 10 seconds" onClick={() => seekBy(10)}>{'>>'}</button>
+          <button type="button" className={`${styles.btn} ${loop ? styles.isLoop : ''}`} aria-label={loop ? 'Repeat on' : 'Repeat off'} aria-pressed={loop} title={loop ? 'Repeat on' : 'Repeat off'} onClick={() => setLoop((v) => !v)}>{loop ? '\u221E' : '\u27F3'}</button>
+          <a className={`${styles.btn} ${styles.download}`} href={audioSrc} download={downloadName} aria-label={`Download ${title}`} title="Download the track"><Icon type="download" /></a>
         </div>
 
-        <div className={styles.controls}>
-          <button type="button" className={styles.btn} onClick={restart} aria-label="Back to start" title="Back to start"><Icon type="back" /></button>
-          <button type="button" className={`${styles.btn} ${styles.play}`} onClick={toggle} aria-label={playing ? `Pause ${title}` : `Play ${title}`} title={playing ? 'Pause' : 'Play'}><Icon type={playing ? 'pause' : 'play'} /></button>
-          <button type="button" className={styles.btn} onClick={stop} aria-label="Stop" title="Stop"><Icon type="stop" /></button>
-          <div className={styles.volume}>
-            <button type="button" className={styles.btn} onClick={toggleMute} aria-label={muted ? 'Unmute' : 'Mute'} title={muted ? 'Unmute' : 'Mute'}><Icon type={muted ? 'mute' : 'volume'} /></button>
-            <input aria-label="Volume" type="range" min="0" max="1" step="0.01" value={muted ? 0 : volume} style={{ '--progress': `${(muted ? 0 : volume) * 100}%` }} onChange={(e) => changeVolume(Number(e.target.value))} />
-          </div>
-          <a className={`${styles.btn} ${styles.download}`} href={audioSrc} download={downloadName} aria-label={`Download ${title}`} title="Download the track">
-            <Icon type="download" /><span>GIMME IT</span>
-          </a>
+        <div className={styles.volumeWrap}>
+          <span className={styles.volLabel}>VOL {String(volume).padStart(2, '0')}</span>
+          <div className={styles.volMeter} aria-hidden="true"><span style={{ width: `${volume}%` }} /></div>
+          <input className={styles.volInput} type="range" min="0" max="100" step="1" value={volume} aria-label="Volume" style={{ '--progress': `${volume}%` }} onChange={(e) => changeVolume(Number(e.target.value))} />
         </div>
-        <audio ref={audio} src={audioSrc} preload="metadata"
-          onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onEnded={() => { setPlaying(false); setCurrent(0); }}
+
+        <audio ref={audio} src={audioSrc} preload="metadata" loop={loop}
+          onPlay={() => { setPlaying(true); setTransport('play'); }} onPause={() => setPlaying(false)} onEnded={() => { setPlaying(false); setCurrent(0); setTransport(null); }}
           onTimeUpdate={() => setCurrent(audio.current.currentTime)}
           onLoadedMetadata={() => setDuration(audio.current.duration)} onDurationChange={() => setDuration(audio.current.duration)}
           onError={() => { setPlaying(false); setStatus('The track could not load. Please refresh and try again.'); }} />
-      </div>
-      <LightString count={16} className={styles.playerLightsBottom} />
       </div>
       <p className={styles.status} role="status" aria-live="polite">{status}</p>
     </section>
