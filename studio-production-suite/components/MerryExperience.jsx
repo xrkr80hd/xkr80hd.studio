@@ -104,7 +104,7 @@ export default function MerryExperience({ fontClass = '', title, artist, audioSr
   return <div className={`${styles.page} ${fontClass}`}>
     <div className={styles.snow} aria-hidden="true" />
     <LightString count={22} className={styles.topLights} />
-    <div className={styles.eyebrow}><span className={styles.dot} /> A VERY SILLY CHRISTMAS TRACK <span className={styles.issue}>{artist} / HOLIDAY 2026</span></div>
+    <div className={styles.eyebrow}><span className={styles.dot} /> Merry-Chri-musss from XRKR80HD <span className={styles.dot} /></div>
 
     <section className={styles.stage} aria-label={`${title} player`}>
       <TitleArt src={titleArt} title={title} />
