@@ -39,9 +39,9 @@
 .sleighRun{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges;opacity:.8;transition:opacity .4s}
 .sleighOn{opacity:1}
 .sleighFx{opacity:1}
-.dispStatus,.dispNow,.dispProgress{position:relative;z-index:3;justify-self:start;max-width:100%;text-shadow:-2px -2px 0 #000,2px -2px 0 #000,-2px 2px 0 #000,2px 2px 0 #000,0 0 8px #000}
+.dispStatus,.dispNow,.dispProgress{position:relative;z-index:3;justify-self:start;max-width:100%;text-shadow:-2px -2px 0 #000,2px -2px 0 #000,-2px 2px 0 #000,2px 2px 0 #000}
 .dispProgress{justify-self:stretch}
-.display::after{z-index:2;opacity:.35;content:'';position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(180deg,#ffffff10 0 1px,#0000004a 1px 3px)}
+.display::after{z-index:2;opacity:.2;content:'';position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(180deg,#ffffff10 0 1px,#0000004a 1px 3px)}
 .dispStatus{margin:0;font-size:clamp(.55rem,1.1vw,.78rem);letter-spacing:.14em;color:var(--yellow);text-shadow:0 0 10px #ffd40088}
 .dispNow{margin:0;font-weight:700;font-size:clamp(.8rem,2.2vw,1.2rem);letter-spacing:.06em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dispArtist{color:var(--green);font-weight:700;text-shadow:0 0 10px #18e04a99}

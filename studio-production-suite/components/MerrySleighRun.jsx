@@ -12,6 +12,8 @@ const HORIZON = 8;
 const W2 = 240; // sprite layer
 const H2 = 52;
 const F = W2 / W;
+const DS = 36 / 44; // draw Trav a bit smaller than the sheet so he clears the time bar
+const KART_BOTTOM = Math.round(H2 * 0.8); // where the kart wheels sit on the sprite layer
 const PAL = { d0: '#071a07', d1: '#1f5a1f', d2: '#8bc34a', d3: '#c8f07a', red: '#ff2a2a', yel: '#ffe14a', blu: '#3d8bff', wht: '#f4ffe8', ice: '#9fe8ff' };
 const LIGHTS = [PAL.red, PAL.yel, PAL.blu, '#22ff5a'];
 
@@ -182,7 +184,7 @@ export default function MerrySleighRun({ audioRef, playing, driverSprite }) {
       const lean = s.curve > 0.45 ? 2 : s.curve < -0.45 ? 1 : 0;
       const bob = Math.round(Math.sin(t / 120) * 0.8 - s.bounce * 3);
       let kx = W2 / 2 - s.curve * 3 * F;
-      let ky = H2 - KART.height - 3 + bob;
+      let ky = KART_BOTTOM - KART.height * DS + bob;
       let angle = 0;
       let frame = lean;
       const hit = s.crash && crashT >= APPROACH ? (crashT - APPROACH) / AFTER : -1;
@@ -203,15 +205,17 @@ export default function MerrySleighRun({ audioRef, playing, driverSprite }) {
       const csheet = crashSheet.current;
       if (crashFrame >= 0 && csheet) {
         fctx.save();
-        fctx.translate(Math.round(kx), Math.round(ky + KART.height / 2));
+        fctx.translate(Math.round(kx), Math.round(ky + (KART.height * DS) / 2));
         fctx.rotate(angle);
+        fctx.scale(DS, DS);
         if (flip) fctx.scale(-1, 1);
         fctx.drawImage(csheet, crashFrame * KART_CRASH.cell, 0, KART_CRASH.cell, KART_CRASH.height, -KART_CRASH.cell / 2, -KART_CRASH.height / 2, KART_CRASH.cell, KART_CRASH.height);
         fctx.restore();
       } else if (img) {
         fctx.save();
-        fctx.translate(Math.round(kx), Math.round(ky + KART.height / 2));
+        fctx.translate(Math.round(kx), Math.round(ky + (KART.height * DS) / 2));
         fctx.rotate(angle);
+        fctx.scale(DS, DS);
         fctx.drawImage(img, frame * KART.cell, 0, KART.cell, KART.height, -KART.cell / 2, -KART.height / 2, KART.cell, KART.height);
         // string lights on the kart chase with the beat
         const lights = KART.lights[frame] || [];
@@ -268,7 +272,7 @@ export default function MerrySleighRun({ audioRef, playing, driverSprite }) {
         s.crash.burst = true;
         const colors = s.crash.type === 'snowman' ? [PAL.wht, PAL.wht, '#111', '#ff8a1c'] : s.crash.type === 'ice' ? [PAL.ice, PAL.wht] : [PAL.red, PAL.wht, PAL.yel];
         const n = s.crash.type === 'snowman' ? 46 : 24;
-        s.parts = Array.from({ length: n }, () => ({ x: W2 / 2 + (Math.random() - 0.5) * 20, y: H2 - 26, vx: (Math.random() - 0.5) * 9, vy: -Math.random() * 7, s: 1 + Math.floor(Math.random() * 3), c: colors[Math.floor(Math.random() * colors.length)] }));
+        s.parts = Array.from({ length: n }, () => ({ x: W2 / 2 + (Math.random() - 0.5) * 20, y: KART_BOTTOM - 14, vx: (Math.random() - 0.5) * 9, vy: -Math.random() * 7, s: 1 + Math.floor(Math.random() * 3), c: colors[Math.floor(Math.random() * colors.length)] }));
       }
       if (s.crash && crashT > APPROACH + AFTER) {
         s.crash = null; s.parts = [];
