@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useRef } from 'react';
 import { readMerryBands } from '../lib/merry-audio';
-import { KART } from '../lib/merry-kart';
+import { KART, KART_CRASH } from '../lib/merry-kart';
 import styles from '../app/merry-chrih-muss/merry.module.css';
 
 // "Kart Run": an original, tiny pseudo-3D racing scene. The world is drawn on a very
@@ -89,12 +89,13 @@ function drawHouse(ctx, x, base, s, t, hue) {
 
 const CRASHES = ['santa', 'ice', 'snowman'];
 const APPROACH = 800; // ms the obstacle rushes toward him
-const AFTER = 1700; // ms of chaos after impact
+const AFTER = 2400; // ms of chaos after impact, ending with a dazed beat
 
 export default function MerrySleighRun({ audioRef, playing, driverSprite }) {
   const world = useRef(null);
   const fx = useRef(null);
   const sheet = useRef(null);
+  const crashSheet = useRef(null);
   const sim = useRef({ pos: 0, speed: 0.6, bounce: 0, curve: 0, curveTarget: 0, snow: null, frozen: false, crash: null, nextCrash: 0, parts: [] });
 
   // SLOT: Trav's sprite sheet (3 frames: straight, lean left, lean right). Override with driverSprite in lib/merry-chrih-muss.js.
@@ -102,6 +103,9 @@ export default function MerrySleighRun({ audioRef, playing, driverSprite }) {
     const img = new Image();
     img.onload = () => { sheet.current = img; sim.current.frozen = false; }; // redraw the still frame with Trav in it
     img.src = driverSprite || KART.src;
+    const crash = new Image();
+    crash.onload = () => { crashSheet.current = crash; };
+    crash.src = KART_CRASH.src;
   }, [driverSprite]);
 
   useEffect(() => {
@@ -110,6 +114,7 @@ export default function MerrySleighRun({ audioRef, playing, driverSprite }) {
     if (!ctx || !fctx) return undefined;
     fctx.imageSmoothingEnabled = false;
     const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const crashTest = new URLSearchParams(window.location.search).has('crashtest'); // ?crashtest = a crash every few seconds, for checking
     const s = sim.current;
     s.snow ||= Array.from({ length: 16 }, () => ({ x: Math.random() * W, y: Math.random() * H, v: 0.2 + Math.random() * 0.4 }));
     let raf = 0;
@@ -181,12 +186,29 @@ export default function MerrySleighRun({ audioRef, playing, driverSprite }) {
       let angle = 0;
       let frame = lean;
       const hit = s.crash && crashT >= APPROACH ? (crashT - APPROACH) / AFTER : -1;
+      // Which crash frame to show: spin-out on ice, tipped up after a hit, then dazed for a beat.
+      let crashFrame = -1;
+      let flip = false;
       if (hit >= 0) {
-        if (s.crash.type === 'ice') { angle = Math.PI * 4 * (1 - (1 - hit) ** 2); frame = Math.floor(hit * 12) % 3; }
-        else { angle = Math.sin(hit * 20) * 0.35 * (1 - hit); ky -= Math.round(Math.sin(Math.min(1, hit * 3) * Math.PI) * 8); frame = hit < 0.5 ? 1 + (Math.floor(hit * 10) % 2) : lean; }
+        if (s.crash.type === 'ice') {
+          if (hit < 0.55) { crashFrame = 0; flip = Math.floor(hit * 20) % 2 === 1; angle = Math.sin(hit * 40) * 0.15; }
+          else crashFrame = 2;
+        } else if (hit < 0.45) {
+          crashFrame = 1; angle = -0.2 + Math.sin(hit * 30) * 0.12;
+          ky -= Math.round(Math.sin(Math.min(1, hit / 0.45) * Math.PI) * 6);
+        } else crashFrame = 2;
+        if (crashFrame === 2) angle = Math.sin(t / 90) * 0.06; // woozy wobble
         kx += Math.round(Math.sin(hit * 30) * 3 * (1 - hit));
       }
-      if (img) {
+      const csheet = crashSheet.current;
+      if (crashFrame >= 0 && csheet) {
+        fctx.save();
+        fctx.translate(Math.round(kx), Math.round(ky + KART.height / 2));
+        fctx.rotate(angle);
+        if (flip) fctx.scale(-1, 1);
+        fctx.drawImage(csheet, crashFrame * KART_CRASH.cell, 0, KART_CRASH.cell, KART_CRASH.height, -KART_CRASH.cell / 2, -KART_CRASH.height / 2, KART_CRASH.cell, KART_CRASH.height);
+        fctx.restore();
+      } else if (img) {
         fctx.save();
         fctx.translate(Math.round(kx), Math.round(ky + KART.height / 2));
         fctx.rotate(angle);
@@ -214,7 +236,7 @@ export default function MerrySleighRun({ audioRef, playing, driverSprite }) {
           fctx.restore();
         }
         for (const p of s.parts) { fctx.fillStyle = p.c; fctx.fillRect(Math.round(p.x), Math.round(p.y), p.s, p.s); }
-        if (hit < 0.3) {
+        if (hit < 0.22) {
           fctx.font = 'bold 13px monospace';
           fctx.lineWidth = 3; fctx.strokeStyle = '#000';
           const word = s.crash.type === 'ice' ? 'WHOA!' : 'BONK!';
@@ -239,7 +261,7 @@ export default function MerrySleighRun({ audioRef, playing, driverSprite }) {
       if (reduced) { s.crash = null; renderWorld(now, 0); renderFx(now, false, 0); return; }
 
       // random goofy crashes, every 15 to 30 seconds (the first one a bit sooner)
-      if (!s.nextCrash) s.nextCrash = now + 8000 + Math.random() * 7000;
+      if (!s.nextCrash) s.nextCrash = now + (crashTest ? 2000 : 8000 + Math.random() * 7000);
       if (!s.crash && now > s.nextCrash) s.crash = { type: CRASHES[Math.floor(Math.random() * CRASHES.length)], t0: now, burst: false };
       const crashT = s.crash ? now - s.crash.t0 : 0;
       if (s.crash && crashT >= APPROACH && !s.crash.burst) {
@@ -250,7 +272,7 @@ export default function MerrySleighRun({ audioRef, playing, driverSprite }) {
       }
       if (s.crash && crashT > APPROACH + AFTER) {
         s.crash = null; s.parts = [];
-        s.nextCrash = now + 15000 + Math.random() * 15000;
+        s.nextCrash = now + (crashTest ? 2500 : 15000 + Math.random() * 15000);
       }
 
       const beat = band.red > 0.9;
