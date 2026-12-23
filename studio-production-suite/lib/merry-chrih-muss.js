@@ -9,8 +9,8 @@ export const MERRY = {
   titleArt: null,
   // Player skin: a wide image with the center screen cut out (transparent), like XRKR Radio's skin.
   // The track readout is drawn inside skinWindow (percent insets from each edge of the image).
-  playerSkin: '/assets/merry-chrih-muss/merry-radio-skin.svg',
-  skinWindow: { left: '18.2%', right: '18.2%', top: '30.5%', bottom: '28%' },
+  playerSkin: '/assets/merry-chrih-muss/merry-radio-skin.webp',
+  skinWindow: { left: '18.6%', right: '18.7%', top: '30.9%', bottom: '27.2%' },
   // Music video (.mp4). null = "video coming soon" slot.
   videoSrc: null,
   videoPoster: null,

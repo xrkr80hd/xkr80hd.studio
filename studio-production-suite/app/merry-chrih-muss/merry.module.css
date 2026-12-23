@@ -28,6 +28,13 @@
 .radio{width:min(860px,100%);display:grid;gap:.5rem;justify-items:stretch}
 .skin{position:relative;width:100%;line-height:0;filter:drop-shadow(0 12px 26px #000c)}
 .skinImage{position:relative;z-index:2;display:block;width:100%;height:auto;pointer-events:none;user-select:none}
+.bulbs{position:absolute;inset:0;z-index:3;pointer-events:none}
+.bulb{--lit:0;position:absolute;width:3.4%;aspect-ratio:1;transform:translate(-50%,-50%)}
+.bulbDim,.bulbGlow{position:absolute;border-radius:50%;left:50%;top:50%;transform:translate(-50%,-50%)}
+.bulbDim{width:95%;height:120%;background:radial-gradient(closest-side,#000a,#0006 60%,transparent);mix-blend-mode:multiply;opacity:calc(.75 - var(--lit) * .75)}
+.bulbGlow{width:330%;height:330%;background:radial-gradient(closest-side,#fff 0,var(--g) 18%,color-mix(in srgb,var(--g) 45%,transparent) 38%,transparent 72%);mix-blend-mode:screen;opacity:var(--lit)}
+.dud .bulbDim{display:none}
+.dud .bulbGlow{width:200%;height:200%}
 .display{position:absolute;z-index:1;display:grid;align-content:center;gap:.18rem;padding:.2rem .8rem .5rem;border-radius:18px;background:linear-gradient(180deg,#02140a,#000 45%,#0a0202);box-shadow:inset 0 0 30px #18e04a44;color:#fff;font-family:"IBM Plex Mono","Courier Prime","Courier New",monospace;text-transform:uppercase;line-height:1.15;overflow:hidden}
 .display::after{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(180deg,#ffffff10 0 1px,#0000004a 1px 3px)}
 .dispStatus{margin:0;font-size:clamp(.55rem,1.1vw,.78rem);letter-spacing:.14em;color:var(--yellow);text-shadow:0 0 10px #ffd40088}

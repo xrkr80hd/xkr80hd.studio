@@ -1,6 +1,7 @@
 'use client';
 import { useRef, useState } from 'react';
 import styles from '../app/merry-chrih-muss/merry.module.css';
+import MerryBulbs from './MerryBulbs';
 
 function clock(value) {
   const s = Math.max(0, Math.floor(Number.isFinite(value) ? value : 0));
@@ -105,7 +106,8 @@ export default function MerryExperience({ fontClass = '', title, artist, audioSr
       <div className={styles.radio}>
         {/* SLOT: player skin with the center screen cut out. Set playerSkin + skinWindow in lib/merry-chrih-muss.js. */}
         <div className={styles.skin} data-slot="player-skin">
-          <img className={styles.skinImage} src={playerSkin} alt="Merry Chrih-Muss Radio player" />
+          <img className={styles.skinImage} src={playerSkin} alt="Merry Chrih-Muss Radio player" width="1728" height="576" />
+          <MerryBulbs audioRef={audio} playing={playing} />
           <div className={styles.display} style={{ left: win.left, right: win.right, top: win.top, bottom: win.bottom }}>
             <p className={styles.dispStatus}>{playing ? 'PLAY' : transport === 'stop' ? 'STOP' : current > 0 ? 'PAUSE' : 'PLAY'} DISC 01 TRK 01/01</p>
             <p className={styles.dispNow}><span className={styles.dispArtist}>{artist}</span><span className={styles.dispSep}> - </span><strong>{title.toUpperCase()}</strong></p>
