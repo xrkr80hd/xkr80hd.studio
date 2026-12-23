@@ -11,6 +11,8 @@ export const MERRY = {
   // The track readout is drawn inside skinWindow (percent insets from each edge of the image).
   playerSkin: '/assets/merry-chrih-muss/merry-radio-skin.webp',
   skinWindow: { left: '18.6%', right: '18.7%', top: '30.9%', bottom: '27.2%' },
+  // Trav's pixel sprite for the screen scene (transparent PNG, seen from behind). null = built-in placeholder.
+  driverSprite: null,
   // Music video (.mp4). null = "video coming soon" slot.
   videoSrc: null,
   videoPoster: null,

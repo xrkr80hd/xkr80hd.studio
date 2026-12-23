@@ -3,7 +3,7 @@ import { useEffect, useRef } from 'react';
 import { readMerryBands } from '../lib/merry-audio';
 import styles from '../app/merry-chrih-muss/merry.module.css';
 
-// "Sleigh Run": an original, tiny pseudo-3D racing scene drawn on a low-res canvas
+// "Kart Run": an original, tiny pseudo-3D racing scene drawn on a low-res canvas
 // and scaled up with crisp pixels. Handheld 4-shade green, plus loud Christmas colors.
 const W = 128; // low res on purpose: big chunky pixels you can see on a phone
 const H = 30;
@@ -11,25 +11,46 @@ const HORIZON = 9;
 const PAL = { d0: '#071a07', d1: '#1f5a1f', d2: '#8bc34a', d3: '#c8f07a', red: '#ff2a2a', yel: '#ffe14a', blu: '#3d8bff', wht: '#f4ffe8' };
 const LIGHTS = [PAL.red, PAL.yel, PAL.blu, '#22ff5a'];
 
-// Sprites as rows of palette keys ('.' = empty).
-const SLEIGH = [
-  '......rr.......',
-  '.....rwwr......',
-  '....rrrrr..yy..',
-  '.rrrrrrrrrryy..',
-  'rrryyyyyyyrrr..',
-  '.rrrrrrrrrrrr..',
-  '..d.......d....',
-  '.dddddddddddd..',
+// Sprites as rows of palette keys ('.' = empty, 'L' = a blinking Christmas light).
+// Placeholder driver: Trav from behind, antlers on, plaid shirt, on his red light-up kart.
+const DRIVER = [
+  '.b.b.........b.b.',
+  '.bbb.........bbb.',
+  '..bb..hhhhh..bb..',
+  '...bbbhhhhhbbb...',
+  '.....hhhhhhh.....',
+  '......hhhhh......',
+  '....pcpcpcpcp....',
+  '...pcpcpcpcpcp...',
+  '...cpcpcpcpcpc...',
+  '...pcpcpcpcpcp...',
+  '..rrrrrrrrrrrrr..',
+  '.rLrLrLrLrLrLrLr.',
+  'rrrrrrkkkkkrrrrrr',
+  '.oo...........oo.',
 ];
-const KEYS = { r: PAL.red, w: PAL.wht, y: PAL.yel, d: PAL.d0, g: PAL.d1, l: PAL.d2 };
+// Inflatable yard Santa.
+const BLOWUP = [
+  '...rrr...',
+  '..rrrrr..',
+  '..wwwww..',
+  '..sssss..',
+  '.wwwwwww.',
+  '.rwwwwwr.',
+  'rrrrrrrrr',
+  'rkkkykkkr',
+  'rrrrrrrrr',
+  '.rrr.rrr.',
+  '.kkk.kkk.',
+];
+const KEYS = { r: PAL.red, w: PAL.wht, y: PAL.yel, d: PAL.d0, g: PAL.d1, l: PAL.d2, b: '#8a4b1c', h: '#b8b8b8', p: '#8c2a2a', c: '#3a3a3a', k: '#111111', o: '#4fe3ff', s: '#ffcc99' };
 
-function drawSprite(ctx, rows, x, y, scale = 1) {
+function drawSprite(ctx, rows, x, y, scale = 1, blink = 0) {
   for (let r = 0; r < rows.length; r += 1) {
     for (let c = 0; c < rows[r].length; c += 1) {
       const k = rows[r][c];
       if (k === '.') continue;
-      ctx.fillStyle = KEYS[k];
+      ctx.fillStyle = k === 'L' ? LIGHTS[(c + blink) % 4] : KEYS[k];
       ctx.fillRect(Math.round(x + c * scale), Math.round(y + r * scale), Math.ceil(scale), Math.ceil(scale));
     }
   }
@@ -69,7 +90,15 @@ function drawHouse(ctx, x, base, s, t, hue) {
   }
 }
 
-export default function MerrySleighRun({ audioRef, playing }) {
+export default function MerrySleighRun({ audioRef, playing, driverSprite }) {
+  // SLOT: Trav's own pixel sprite (transparent PNG, seen from behind). Set driverSprite in lib/merry-chrih-muss.js.
+  const sprite = useRef(null);
+  useEffect(() => {
+    if (!driverSprite) { sprite.current = null; return; }
+    const img = new Image();
+    img.onload = () => { sprite.current = img; };
+    img.src = driverSprite;
+  }, [driverSprite]);
   const canvas = useRef(null);
   const sim = useRef({ pos: 0, speed: 0.6, bounce: 0, curve: 0, curveTarget: 0, snow: null, frozen: false });
 
@@ -128,13 +157,23 @@ export default function MerrySleighRun({ audioRef, playing }) {
         const off = (5 + p * 60) * (seg % 2 === 0 ? -1 : 1);
         const x = W / 2 + s.curve * (1 - p) * 20 + off;
         if (seg % 3 === 0) drawHouse(ctx, x, y, p * 1.6, t, seg % 4);
+        else if (seg % 3 === 1) { const sc = p * 1.2; drawSprite(ctx, BLOWUP, x - 4.5 * sc, y - 11 * sc, sc); }
         else drawTree(ctx, x, y, p * 1.6, t);
       }
 
-      // the sleigh, bouncing on the beat
-      const bob = Math.round(Math.sin(t / 120) * 0.6 - s.bounce * 3);
-      drawSprite(ctx, SLEIGH, W / 2 - 7 - s.curve * 3, H - 10 + bob);
-      if (beat) { ctx.fillStyle = PAL.yel; ctx.fillRect(W / 2 + 7 - s.curve * 3, H - 6 + bob, 2, 1); }
+      // Trav on the kart, bouncing on the beat
+      const bob = Math.round(Math.sin(t / 120) * 0.6 - s.bounce * 2);
+      const kx = W / 2 - s.curve * 3;
+      if (sprite.current) {
+        const img = sprite.current;
+        const h = 16;
+        const w = Math.round((img.width / img.height) * h);
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(img, Math.round(kx - w / 2), H - h + bob, w, h);
+      } else {
+        drawSprite(ctx, DRIVER, kx - 8.5, H - 14 + bob, 1, Math.floor(t / 150));
+      }
+      if (beat) { ctx.fillStyle = PAL.yel; ctx.fillRect(kx - 9, H - 2 + bob, 1, 1); ctx.fillRect(kx + 8, H - 2 + bob, 1, 1); }
 
       // snow
       ctx.fillStyle = PAL.wht;
