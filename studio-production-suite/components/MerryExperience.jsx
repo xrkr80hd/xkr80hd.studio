@@ -158,7 +158,7 @@ export default function MerryExperience({ fontClass = '', title, artist, audioSr
       <div className={styles.sectionLabel}><span>02 / THE VIDEO</span><span>FREE DOWNLOAD ABOVE · YOURS TO KEEP</span></div>
       {videoSrc
         ? <video className={styles.video} src={videoSrc} poster={videoPoster || undefined} controls playsInline preload="metadata" />
-        : <div className={styles.videoPlaceholder}><span className={styles.reel} aria-hidden="true" /><p>The video is on its way. Probably. Santa's editing it.</p></div>}
+        : <div className={styles.videoPlaceholder} aria-hidden="true"><span className={styles.reel} /></div>}
     </section>
 
     <footer className={styles.footer}><span>MERRY CHRIH-MUSS FROM XRKR80HD</span><span>TURN IT UP. ANNOY YOUR NEIGHBORS.</span></footer>
