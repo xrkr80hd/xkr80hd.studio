@@ -5385,6 +5385,8 @@ h4 {
 }
 
 /* Campaign navigation accent; page styling lives in gleaux.module.css. */
+.nav-links .nav-merry { color: #ff6b6b; border-bottom: 2px solid #2fbf71; text-shadow: 0 0 12px #ff3b3b66; }
+.nav-links .nav-merry:hover, .nav-links .nav-merry.active { color: #ffd76a; border-color: #ff4d4d; background: #2fbf7114; }
 .nav-links .nav-gleaux { color: #ff83b4; border-bottom: 2px solid #ff438d; text-shadow: 0 0 12px #ff438d55; }
 .nav-links .nav-gleaux:hover, .nav-links .nav-gleaux.active { color: #ffc6dd; border-color: #ff83b4; background: #ff438d14; }
 

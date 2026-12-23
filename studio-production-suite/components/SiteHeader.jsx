@@ -8,6 +8,7 @@ import AdminViewBar from './AdminViewBar';
 
 const publicNavItems = [
   { href: '/', label: 'Home', className: 'nav-cool' },
+  { href: '/merry-chrih-muss', label: 'Merry Chrih-Muss', className: 'nav-merry' },
   { href: '/lets-gleaux', label: 'Lets Gleaux', className: 'nav-gleaux' },
   { href: '/progress', label: "Ashley's Progress", className: 'nav-progress' },
   { href: '/hub', label: 'XRKR80HD Hub', className: 'nav-cool' },

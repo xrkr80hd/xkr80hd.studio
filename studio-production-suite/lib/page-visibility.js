@@ -10,6 +10,7 @@ export const PAGE_VISIBILITY_TABLE = 'site_page_visibility';
 // Anything missing from the database counts as ON, unless the page sets defaultOn: false.
 export const PAGE_SWITCHES = [
   { key: 'lets-gleaux', label: 'Lets Gleaux', path: '/lets-gleaux', group: 'special' },
+  { key: 'merry-chrih-muss', label: 'Merry Chrih-Muss', path: '/merry-chrih-muss', group: 'special', defaultOn: false },
   { key: 'progress', label: "Ashley's Progress", path: '/progress', group: 'special' },
   { key: 'walker-100', label: 'Walker 100 Survey', path: '/walker-100', group: 'special', defaultOn: false },
   { key: 'local-legends-archive', label: 'Legends', path: '/local-legends-archive', group: 'site' },
