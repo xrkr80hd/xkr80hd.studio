@@ -93,7 +93,12 @@ const CRASHES = ['santa', 'ice', 'snowman'];
 const APPROACH = 800; // ms the obstacle rushes toward him
 const AFTER = 2400; // ms of chaos after impact, ending with a dazed beat
 
-export default function MerrySleighRun({ audioRef, playing, driverSprite, backdrop }) {
+const ROAD_TURN = 19; // seconds of song per road before switching to the other one
+const HORIZON_FX = 0.31; // where the horizon sits in the road videos, as a share of the screen height
+
+export default function MerrySleighRun({ audioRef, playing, driverSprite, backdrop, roads = [] }) {
+  const roadEls = useRef([]);
+  const useVideo = roads.length > 0;
   const backdropEl = useRef(null);
   const hasBackdrop = Boolean(backdrop);
   const world = useRef(null);
@@ -239,6 +244,20 @@ export default function MerrySleighRun({ audioRef, playing, driverSprite, backdr
         fctx.restore();
       }
 
+      // with the road videos, the thing he's about to hit rushes at him on this layer
+      if (useVideo && s.crash && crashT < APPROACH) {
+        const k = 0.1 + 0.9 * (crashT / APPROACH);
+        const y = H2 * (HORIZON_FX + k * (0.86 - HORIZON_FX));
+        const sc = 0.4 + k * 3.2;
+        if (s.crash.type === 'ice') {
+          fctx.fillStyle = '#bff4ffdd';
+          fctx.fillRect(Math.round(W2 / 2 - 9 * sc), Math.round(y - sc), Math.round(18 * sc), Math.max(1, Math.round(2 * sc)));
+        } else {
+          const rows = s.crash.type === 'santa' ? BLOWUP : SNOWMAN;
+          drawSprite(fctx, rows, W2 / 2 - (rows[0].length / 2) * sc, y - rows.length * sc, sc);
+        }
+      }
+
       // the crash itself
       if (hit >= 0) {
         if (s.crash.type === 'santa') {
@@ -275,7 +294,8 @@ export default function MerrySleighRun({ audioRef, playing, driverSprite, backdr
       const isPlaying = playingRef.current || (el && !el.paused);
       const band = isPlaying ? (el && readMerryBands(el, now)) || fakeMerryBands(el?.currentTime || now / 1000) : null;
       if (!band) {
-        if (!s.frozen) { renderWorld(now, 0); renderFx(now, false, 0); s.frozen = true; } // paused: hold a still frame
+        if (!s.frozen) { if (!useVideo) renderWorld(now, 0); renderFx(now, false, 0); s.frozen = true; } // paused: hold a still frame
+        roadEls.current.forEach((v) => { if (v && !v.paused) v.pause(); });
         s.nextCrash = 0;
         return;
       }
@@ -283,7 +303,13 @@ export default function MerrySleighRun({ audioRef, playing, driverSprite, backdr
 
       // random goofy crashes, every 15 to 30 seconds (the first one a bit sooner)
       if (!s.nextCrash) s.nextCrash = now + (crashTest ? 2000 : 8000 + Math.random() * 7000);
-      if (!s.crash && now > s.nextCrash) s.crash = { type: CRASHES[Math.floor(Math.random() * CRASHES.length)], t0: now, burst: false };
+      const roadIdx = useVideo ? Math.floor((el?.currentTime || 0) / ROAD_TURN) % roads.length : 0;
+      const onHazard = useVideo && roads[roadIdx]?.hazard;
+      if (!s.crash && now > s.nextCrash) {
+        // the hazard road means ice; the snowy road means Santas and snowmen in the way
+        const pool = !useVideo ? CRASHES : onHazard ? ['ice'] : ['santa', 'snowman'];
+        s.crash = { type: pool[Math.floor(Math.random() * pool.length)], t0: now, burst: false };
+      }
       const crashT = s.crash ? now - s.crash.t0 : 0;
       if (s.crash && crashT >= APPROACH && !s.crash.burst) {
         s.crash.burst = true;
@@ -319,19 +345,32 @@ export default function MerrySleighRun({ audioRef, playing, driverSprite, backdr
       world.current.style.transform = shake;
       fx.current.style.transform = shake;
 
-      renderWorld(now, crashT);
+      if (useVideo) {
+        roadEls.current.forEach((v, i) => {
+          if (!v) return;
+          v.style.opacity = i === roadIdx ? '1' : '0';
+          if (v.paused) v.play().catch(() => {});
+          // the road rushes faster on big beats and crawls during a crash
+          v.playbackRate = crashing ? 0.4 : Math.min(1.6, Math.max(0.8, 0.85 + (s.speed - 0.6) * 0.35));
+        });
+      } else {
+        renderWorld(now, crashT);
+      }
       renderFx(now, beat, crashT);
     }
 
-    renderWorld(0, 0);
+    if (!useVideo) renderWorld(0, 0);
     raf = requestAnimationFrame(frame);
     return () => cancelAnimationFrame(raf);
-  }, [audioRef, hasBackdrop]);
+  }, [audioRef, hasBackdrop, useVideo, roads]);
 
   return <>
+    {useVideo ? roads.map((r, i) => (
+      <video key={r.src} ref={(v) => { roadEls.current[i] = v; }} className={styles.roadVideo} src={r.src} poster={r.poster} muted loop playsInline preload="auto" style={{ opacity: i === 0 ? 1 : 0 }} aria-hidden="true" />
+    )) : null}
     {/* SLOT: Trav's looping pixel backdrop behind the road. Set backdrop in lib/merry-chrih-muss.js. */}
     {backdrop ? <div ref={backdropEl} className={styles.backdrop} style={{ backgroundImage: `url(${backdrop})` }} aria-hidden="true" /> : null}
-    <canvas ref={world} className={`${styles.sleighRun} ${playing ? styles.sleighOn : ''}`} width={W} height={H} aria-hidden="true" />
+    <canvas ref={world} hidden={useVideo} className={`${styles.sleighRun} ${playing ? styles.sleighOn : ''}`} width={W} height={H} aria-hidden="true" />
     <canvas ref={fx} className={`${styles.sleighRun} ${styles.sleighFx}`} width={W2} height={H2} aria-hidden="true" />
   </>;
 }

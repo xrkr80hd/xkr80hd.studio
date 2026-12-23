@@ -54,7 +54,7 @@ function TitleArt({ src, title }) {
   </div>;
 }
 
-export default function MerryExperience({ fontClass = '', title, artist, audioSrc, downloadName, titleArt, playerSkin, skinWindow, driverSprite, backdrop, videoSrc, videoPoster }) {
+export default function MerryExperience({ fontClass = '', title, artist, audioSrc, downloadName, titleArt, playerSkin, skinWindow, driverSprite, backdrop, roads, videoSrc, videoPoster }) {
   const audio = useRef(null);
   const [playing, setPlaying] = useState(false);
   const [transport, setTransport] = useState(null);
@@ -117,7 +117,7 @@ export default function MerryExperience({ fontClass = '', title, artist, audioSr
           <img className={styles.skinImage} src={playerSkin} alt="Merry Chrih-Muss Radio player" width="1728" height="576" />
           <MerryBulbs audioRef={audio} playing={playing} />
           <div className={styles.display} style={{ left: win.left, right: win.right, top: win.top, bottom: win.bottom }}>
-            <MerrySleighRun audioRef={audio} playing={playing} driverSprite={driverSprite} backdrop={backdrop} />
+            <MerrySleighRun audioRef={audio} playing={playing} driverSprite={driverSprite} backdrop={backdrop} roads={roads} />
             {/* The song name lives above the player, so the screen only shows the time along its bottom edge. */}
             <div className={styles.dispProgress}>
               <span>{clock(current)}</span>

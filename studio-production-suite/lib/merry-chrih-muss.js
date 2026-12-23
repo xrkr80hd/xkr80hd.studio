@@ -15,6 +15,12 @@ export const MERRY = {
   driverSprite: null,
   // Far view down the street (sky, horizon, far houses) behind the road; slides a little on curves. null = built-in sky and hills.
   backdrop: null,
+  // Trav's road loops behind the kart. They take turns during the song; on the hazard road the crashes are ice spin-outs.
+  // Empty list = the built-in pixel road.
+  roads: [
+    { src: '/assets/merry-chrih-muss/road-snowy.mp4', poster: '/assets/merry-chrih-muss/road-snowy.jpg', hazard: false },
+    { src: '/assets/merry-chrih-muss/road-hazard.mp4', poster: '/assets/merry-chrih-muss/road-hazard.jpg', hazard: true },
+  ],
   // Music video (.mp4). null = "video coming soon" slot.
   videoSrc: null,
   videoPoster: null,
