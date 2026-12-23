@@ -6,7 +6,7 @@
 @keyframes snow{to{background-position:80px 220px}}
 .eyebrow,.sectionLabel,.footer{display:flex;align-items:center;gap:10px;font-family:var(--silly);font-size:14px;letter-spacing:1.5px;color:var(--yellow);text-shadow:2px 2px 0 #b00000}
 .dot{width:12px;height:12px;border-radius:3px;background:var(--red);box-shadow:0 0 14px var(--red);animation:blink .5s infinite alternate}
-.eyebrow{justify-content:center;position:relative;z-index:2;margin:2px 0 4px;font-size:clamp(14px,2.6vw,20px);text-align:center}
+.eyebrow{justify-content:center;position:relative;z-index:2;margin:2px 0 22px;font-size:clamp(14px,2.6vw,20px);text-align:center}
 /* Big gaudy C9 bulbs */
 .wire{position:relative;display:flex;justify-content:space-between;width:100%;height:52px;padding:0 8px;border-top:4px solid #0a3d16;border-radius:0 0 50% 50%/0 0 60% 60%}
 .wire i{position:relative;top:6px;width:20px;height:30px;border-radius:50% 50% 45% 45%/60% 60% 40% 40%;background:radial-gradient(circle at 35% 30%,#fffc 0 12%,var(--c) 40%);box-shadow:0 0 14px var(--c),0 0 34px var(--c),0 0 60px var(--c);transform:rotate(var(--t)) scaleY(-1);transform-origin:top center;animation:twinkle .9s var(--d) infinite alternate steps(2,jump-none)}
