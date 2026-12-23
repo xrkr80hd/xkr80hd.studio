@@ -54,7 +54,7 @@ function TitleArt({ src, title }) {
   </div>;
 }
 
-export default function MerryExperience({ fontClass = '', title, artist, audioSrc, downloadName, titleArt, playerSkin, skinWindow, driverSprite, videoSrc, videoPoster }) {
+export default function MerryExperience({ fontClass = '', title, artist, audioSrc, downloadName, titleArt, playerSkin, skinWindow, driverSprite, backdrop, videoSrc, videoPoster }) {
   const audio = useRef(null);
   const [playing, setPlaying] = useState(false);
   const [transport, setTransport] = useState(null);
@@ -117,10 +117,8 @@ export default function MerryExperience({ fontClass = '', title, artist, audioSr
           <img className={styles.skinImage} src={playerSkin} alt="Merry Chrih-Muss Radio player" width="1728" height="576" />
           <MerryBulbs audioRef={audio} playing={playing} />
           <div className={styles.display} style={{ left: win.left, right: win.right, top: win.top, bottom: win.bottom }}>
-            <MerrySleighRun audioRef={audio} playing={playing} driverSprite={driverSprite} />
-            <p className={styles.dispStatus}>{playing ? 'PLAY' : transport === 'stop' ? 'STOP' : current > 0 ? 'PAUSE' : 'PLAY'} DISC 01 TRK 01/01</p>
-            <p className={styles.dispNow}><span className={styles.dispArtist}>{artist}</span><span className={styles.dispSep}> - </span><strong>{title.toUpperCase()}</strong></p>
-            <span aria-hidden="true" />
+            <MerrySleighRun audioRef={audio} playing={playing} driverSprite={driverSprite} backdrop={backdrop} />
+            {/* The song name lives above the player, so the screen only shows the time along its bottom edge. */}
             <div className={styles.dispProgress}>
               <span>{clock(current)}</span>
               <div className={styles.dispTrack} onClick={seekTo} role="presentation"><span style={{ width: `${pct}%` }} /></div>

@@ -35,7 +35,7 @@ let silentFrames = 0;
 
 // Some phones play the track but hand the analyser nothing but zeros.
 // Then the lights fake it: a steady party beat built from the track's own clock.
-function fakeBands(t) {
+export function fakeMerryBands(t) {
   const beat = (t * 2.1) % 1; // about 126 beats a minute
   const kick = Math.exp(-beat * 6);
   const wob = (k) => 0.5 + 0.5 * Math.sin(t * k + Math.sin(t * k * 0.37) * 2);
@@ -52,7 +52,7 @@ export function readMerryBands(audioEl, now) {
       graph.analyser.getByteFrequencyData(graph.bins);
       if (graph.bins.some((v) => v > 0)) silentFrames = 0;
     }
-    cache = { at: now, bands: fakeBands(audioEl.currentTime || 0) };
+    cache = { at: now, bands: fakeMerryBands(audioEl.currentTime || 0) };
     return cache.bands;
   }
   graph.analyser.getByteFrequencyData(graph.bins);

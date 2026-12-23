@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useRef } from 'react';
 import { MERRY_BULBS } from '../lib/merry-bulbs';
-import { connectMerryAudio, readMerryBands } from '../lib/merry-audio';
+import { connectMerryAudio, readMerryBands, fakeMerryBands } from '../lib/merry-audio';
 import styles from '../app/merry-chrih-muss/merry.module.css';
 
 const GLOW = { red: '#ff2a2a', green: '#22ff5a', blue: '#3d8bff', yellow: '#ffe14a', dud: '#ffcf8a' };
@@ -17,6 +17,8 @@ const RANKS = (() => {
 const COUNTS = MERRY_BULBS.reduce((acc, b) => ({ ...acc, [b.c]: (acc[b.c] || 0) + 1 }), {});
 
 export default function MerryBulbs({ audioRef, playing }) {
+  const playingRef = useRef(playing);
+  playingRef.current = playing;
   const els = useRef([]);
   const state = useRef({ shift: 0, lastBass: 0, levels: MERRY_BULBS.map(() => 0) });
 
@@ -46,7 +48,9 @@ export default function MerryBulbs({ audioRef, playing }) {
       raf = requestAnimationFrame(frame);
       if (now - last < 33) return; // about 30 updates a second is plenty
       last = now;
-      const band = readMerryBands(audioRef.current, now);
+      const el = audioRef.current;
+      const isPlaying = playingRef.current || (el && !el.paused);
+      const band = isPlaying ? (el && readMerryBands(el, now)) || fakeMerryBands(el?.currentTime || now / 1000) : null;
 
       if (!band) {
         // Idle: slow, random twinkle so the lights still look plugged in.
@@ -66,7 +70,7 @@ export default function MerryBulbs({ audioRef, playing }) {
         const n = COUNTS[b.c];
         const rank = (RANKS[i] + s.shift) % n;
         const need = 0.2 + (rank / n) * 0.7; // lower ranks light first
-        const lvl = reduced ? 0.6 + band[b.c] * 0.4 : band[b.c] >= need ? 0.75 + band[b.c] * 0.25 : 0;
+        const lvl = band[b.c] >= need ? 0.75 + band[b.c] * 0.25 : 0;
         setBulb(i, lvl);
       });
     }

@@ -13,6 +13,8 @@ export const MERRY = {
   skinWindow: { left: '18.6%', right: '18.7%', top: '30.9%', bottom: '27.2%' },
   // Trav's pixel sprite for the screen scene (transparent PNG, seen from behind). null = built-in placeholder.
   driverSprite: null,
+  // Looping pixel backdrop behind the road (wide image that tiles left to right). null = built-in sky and hills.
+  backdrop: null,
   // Music video (.mp4). null = "video coming soon" slot.
   videoSrc: null,
   videoPoster: null,

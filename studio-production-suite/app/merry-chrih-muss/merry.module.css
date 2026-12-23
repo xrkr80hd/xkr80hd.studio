@@ -35,9 +35,10 @@
 .bulbGlow{width:380%;height:380%;background:radial-gradient(closest-side,#fff 0,var(--g) 18%,color-mix(in srgb,var(--g) 45%,transparent) 38%,transparent 72%);mix-blend-mode:screen;opacity:var(--lit)}
 .dud .bulbDim{display:none}
 .dud .bulbGlow{width:200%;height:200%}
-.display{position:absolute;z-index:1;display:grid;grid-template-rows:auto auto 1fr auto;align-content:stretch;gap:.18rem;padding:.4rem 1rem .5rem;border-radius:18px;background:linear-gradient(180deg,#02140a,#000 45%,#0a0202);box-shadow:inset 0 0 30px #18e04a44;color:#fff;font-family:"IBM Plex Mono","Courier Prime","Courier New",monospace;text-transform:uppercase;line-height:1.15;overflow:hidden}
+.display{position:absolute;z-index:1;display:grid;grid-template-rows:1fr auto;align-content:stretch;gap:.18rem;padding:.4rem 1rem .5rem;border-radius:18px;background:linear-gradient(180deg,#02140a,#000 45%,#0a0202);box-shadow:inset 0 0 30px #18e04a44;color:#fff;font-family:"IBM Plex Mono","Courier Prime","Courier New",monospace;text-transform:uppercase;line-height:1.15;overflow:hidden}
 .sleighRun{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges;opacity:.8;transition:opacity .4s}
 .sleighOn{opacity:1}
+.backdrop{position:absolute;left:0;right:0;top:0;height:30%;background-repeat:repeat-x;background-size:auto 100%;background-position:0 bottom;image-rendering:pixelated}
 .sleighFx{opacity:1}
 .dispStatus,.dispNow,.dispProgress{position:relative;z-index:3;justify-self:start;max-width:100%;text-shadow:-2px -2px 0 #000,2px -2px 0 #000,-2px 2px 0 #000,2px 2px 0 #000}
 .dispProgress{justify-self:stretch}
@@ -47,8 +48,8 @@
 .dispArtist{color:var(--green);font-weight:700;text-shadow:0 0 10px #18e04a99}
 .dispSep{color:#ffffffaa}
 .dispNow strong{color:var(--red);text-shadow:0 0 12px #ff202099}
-.dispProgress{position:relative;z-index:1;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:.4rem;font-weight:700;font-size:clamp(.65rem,1.6vw,.85rem);color:#fff}
-.dispTrack{height:9px;border-radius:3px;border:2px solid #000;background:#ffffffcc;overflow:hidden;cursor:pointer}
+.dispProgress{grid-row:2;position:relative;z-index:1;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:.4rem;font-weight:700;font-size:clamp(.65rem,1.6vw,.85rem);color:#fff}
+.dispTrack{height:6px;border-radius:3px;border:2px solid #000;background:#ffffffcc;overflow:hidden;cursor:pointer}
 .dispTrack span{display:block;height:100%;background:repeating-linear-gradient(90deg,var(--red) 0 10px,var(--green) 10px 20px,var(--blue) 20px 30px,var(--yellow) 30px 40px);box-shadow:0 0 10px #ffd40088;transition:width .2s linear}
 .buttons{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;margin-top:.2rem}
 .btn{display:inline-grid;place-items:center;min-width:56px;height:52px;padding:0 .7rem;border:3px solid #fff;border-radius:9px;color:#fff;font:700 1.15rem/1 var(--font-space),sans-serif;text-decoration:none;cursor:pointer;box-shadow:3px 3px 0 #000,0 0 14px var(--glow,#0000);transition:transform .1s}
@@ -83,5 +84,5 @@
 .reel{width:44px;height:44px;border:6px solid var(--yellow);border-radius:50%;background:#000;box-shadow:inset 0 0 0 6px #000,inset 0 0 0 10px var(--yellow);animation:spin 2s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 .footer{justify-content:space-between;margin-top:20px;padding-top:12px;border-top:4px dotted var(--green)}
-@media (max-width:640px){.video,.videoPlaceholder{border-width:4px;border-radius:0;box-shadow:0 0 0 2px var(--red)}.wire i{width:14px;height:22px}.display{padding:.15rem .45rem .25rem;border-radius:10px;gap:0;grid-template-rows:auto 1fr auto}.dispStatus,.dispArtist,.dispSep{display:none}.dispNow{font-size:clamp(.7rem,3.6vw,1rem)}.dispProgress{font-size:clamp(.6rem,2.8vw,.8rem)}.dispTrack{height:7px}.buttons{gap:6px}.btn{min-width:38px;height:42px;font-size:.95rem;padding:0 .35rem;border-width:2px}.footer{flex-direction:column;gap:6px}}
+@media (max-width:640px){.video,.videoPlaceholder{border-width:4px;border-radius:0;box-shadow:0 0 0 2px var(--red)}.wire i{width:14px;height:22px}.display{padding:.15rem .45rem .2rem;border-radius:10px;gap:0}.dispProgress{font-size:clamp(.6rem,2.8vw,.8rem)}.dispTrack{height:7px}.buttons{gap:6px}.btn{min-width:38px;height:42px;font-size:.95rem;padding:0 .35rem;border-width:2px}.footer{flex-direction:column;gap:6px}}
 @media (prefers-reduced-motion:reduce){.snow,.wire i,.isPlaying,.titleArt,.placeholderTitle span span,.download,.dot,.readoutTop,.reel{animation:none}}

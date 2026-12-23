@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useRef } from 'react';
-import { readMerryBands } from '../lib/merry-audio';
+import { readMerryBands, fakeMerryBands } from '../lib/merry-audio';
 import { KART, KART_CRASH } from '../lib/merry-kart';
 import styles from '../app/merry-chrih-muss/merry.module.css';
 
@@ -12,8 +12,8 @@ const HORIZON = 8;
 const W2 = 240; // sprite layer
 const H2 = 52;
 const F = W2 / W;
-const DS = 36 / 44; // draw Trav a bit smaller than the sheet so he clears the time bar
-const KART_BOTTOM = Math.round(H2 * 0.8); // where the kart wheels sit on the sprite layer
+const DS = 1; // Trav at full sprite size
+const KART_BOTTOM = H2 - 7; // wheels sit just above the time bar
 const PAL = { d0: '#071a07', d1: '#1f5a1f', d2: '#8bc34a', d3: '#c8f07a', red: '#ff2a2a', yel: '#ffe14a', blu: '#3d8bff', wht: '#f4ffe8', ice: '#9fe8ff' };
 const LIGHTS = [PAL.red, PAL.yel, PAL.blu, '#22ff5a'];
 
@@ -93,12 +93,16 @@ const CRASHES = ['santa', 'ice', 'snowman'];
 const APPROACH = 800; // ms the obstacle rushes toward him
 const AFTER = 2400; // ms of chaos after impact, ending with a dazed beat
 
-export default function MerrySleighRun({ audioRef, playing, driverSprite }) {
+export default function MerrySleighRun({ audioRef, playing, driverSprite, backdrop }) {
+  const backdropEl = useRef(null);
+  const hasBackdrop = Boolean(backdrop);
   const world = useRef(null);
   const fx = useRef(null);
   const sheet = useRef(null);
+  const playingRef = useRef(playing);
+  playingRef.current = playing;
   const crashSheet = useRef(null);
-  const sim = useRef({ pos: 0, speed: 0.6, bounce: 0, curve: 0, curveTarget: 0, snow: null, frozen: false, crash: null, nextCrash: 0, parts: [] });
+  const sim = useRef({ swayPhase: 0, pos: 0, speed: 0.6, bounce: 0, curve: 0, curveTarget: 0, snow: null, frozen: false, crash: null, nextCrash: 0, parts: [] });
 
   // SLOT: Trav's sprite sheet (3 frames: straight, lean left, lean right). Override with driverSprite in lib/merry-chrih-muss.js.
   useEffect(() => {
@@ -123,6 +127,9 @@ export default function MerrySleighRun({ audioRef, playing, driverSprite }) {
     let last = 0;
 
     function renderWorld(t, crashT) {
+      if (hasBackdrop) {
+        ctx.clearRect(0, 0, W, HORIZON); // Trav's backdrop shows through here
+      } else {
       ctx.fillStyle = PAL.d0; ctx.fillRect(0, 0, W, HORIZON);
       ctx.fillStyle = PAL.d1;
       for (let i = 0; i < 9; i += 1) ctx.fillRect((i * 37 + 11) % W, (i * 5) % (HORIZON - 3), 1, 1);
@@ -131,6 +138,7 @@ export default function MerrySleighRun({ audioRef, playing, driverSprite }) {
       for (let x = 0; x < W; x += 1) {
         const hh = 2 + Math.round(1.5 * Math.sin((x + s.curve * 30) / 10) + Math.sin((x + s.curve * 40) / 4));
         ctx.fillRect(x, HORIZON - hh, 1, hh);
+      }
       }
       let dx = 0;
       for (let y = HORIZON; y < H; y += 1) {
@@ -181,9 +189,12 @@ export default function MerrySleighRun({ audioRef, playing, driverSprite }) {
     function renderFx(t, beat, crashT) {
       fctx.clearRect(0, 0, W2, H2);
       const img = sheet.current;
-      const lean = s.curve > 0.45 ? 2 : s.curve < -0.45 ? 1 : 0;
+      // weave side to side across the road; lean into the turn he is steering
+      const sway = Math.sin(s.swayPhase) * 26;
+      const steer = Math.cos(s.swayPhase) + s.curve * 0.8;
+      const lean = steer > 0.35 ? 2 : steer < -0.35 ? 1 : 0;
       const bob = Math.round(Math.sin(t / 120) * 0.8 - s.bounce * 3);
-      let kx = W2 / 2 - s.curve * 3 * F;
+      let kx = W2 / 2 + sway - s.curve * 3 * F;
       let ky = KART_BOTTOM - KART.height * DS + bob;
       let angle = 0;
       let frame = lean;
@@ -252,17 +263,23 @@ export default function MerrySleighRun({ audioRef, playing, driverSprite }) {
 
     function frame(now) {
       raf = requestAnimationFrame(frame);
+      try { step(now); } catch (err) { if (!s.warned) { s.warned = true; console.error('Merry kart scene:', err); } }
+    }
+
+    function step(now) {
       if (now - last < 40) return; // ~25 fps: chunky on purpose, light on phones
       const dt = Math.min(100, now - last) / 1000;
       last = now;
-      const band = audioRef.current ? readMerryBands(audioRef.current, now) : null;
+      // Keep driving whenever the track is playing, even if the phone won't share the music data.
+      const el = audioRef.current;
+      const isPlaying = playingRef.current || (el && !el.paused);
+      const band = isPlaying ? (el && readMerryBands(el, now)) || fakeMerryBands(el?.currentTime || now / 1000) : null;
       if (!band) {
         if (!s.frozen) { renderWorld(now, 0); renderFx(now, false, 0); s.frozen = true; } // paused: hold a still frame
         s.nextCrash = 0;
         return;
       }
       s.frozen = false;
-      if (reduced) { s.crash = null; renderWorld(now, 0); renderFx(now, false, 0); return; }
 
       // random goofy crashes, every 15 to 30 seconds (the first one a bit sooner)
       if (!s.nextCrash) s.nextCrash = now + (crashTest ? 2000 : 8000 + Math.random() * 7000);
@@ -285,7 +302,9 @@ export default function MerrySleighRun({ audioRef, playing, driverSprite }) {
       s.speed += (target - s.speed) * (crashing ? 0.4 : 0.2);
       s.pos += s.speed * dt * 3;
       s.bounce = beat ? 1 : s.bounce * 0.75;
-      if (Math.random() < 0.01) s.curveTarget = (Math.random() - 0.5) * 2.2;
+      if (Math.random() < 0.025) s.curveTarget = (Math.random() - 0.5) * 2.4;
+      s.swayPhase += dt * (1.6 + band.red * 1.4) * (crashing ? 0.2 : 1);
+      if (backdropEl.current) backdropEl.current.style.backgroundPositionX = `${Math.round(-s.pos * 6 - s.curve * 20)}px`;
       s.curve += (s.curveTarget - s.curve) * 0.03;
       for (const f of s.snow) {
         f.y += f.v * (1 + band.yellow); f.x -= s.speed * 0.3 + s.curve * 0.2;
@@ -296,7 +315,7 @@ export default function MerrySleighRun({ audioRef, playing, driverSprite }) {
       for (const p of s.parts) { p.x += p.vx; p.y += p.vy; p.vy += 0.6; }
 
       // screen shake right at the hit
-      const shake = crashing && crashT < APPROACH + 350 ? `translate(${(Math.random() - 0.5) * 8}px, ${(Math.random() - 0.5) * 6}px)` : '';
+      const shake = !reduced && crashing && crashT < APPROACH + 350 ? `translate(${(Math.random() - 0.5) * 8}px, ${(Math.random() - 0.5) * 6}px)` : '';
       world.current.style.transform = shake;
       fx.current.style.transform = shake;
 
@@ -307,9 +326,11 @@ export default function MerrySleighRun({ audioRef, playing, driverSprite }) {
     renderWorld(0, 0);
     raf = requestAnimationFrame(frame);
     return () => cancelAnimationFrame(raf);
-  }, [audioRef]);
+  }, [audioRef, hasBackdrop]);
 
   return <>
+    {/* SLOT: Trav's looping pixel backdrop behind the road. Set backdrop in lib/merry-chrih-muss.js. */}
+    {backdrop ? <div ref={backdropEl} className={styles.backdrop} style={{ backgroundImage: `url(${backdrop})` }} aria-hidden="true" /> : null}
     <canvas ref={world} className={`${styles.sleighRun} ${playing ? styles.sleighOn : ''}`} width={W} height={H} aria-hidden="true" />
     <canvas ref={fx} className={`${styles.sleighRun} ${styles.sleighFx}`} width={W2} height={H2} aria-hidden="true" />
   </>;
