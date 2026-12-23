@@ -304,7 +304,7 @@ export default function MerrySleighRun({ audioRef, playing, driverSprite, backdr
       s.bounce = beat ? 1 : s.bounce * 0.75;
       if (Math.random() < 0.025) s.curveTarget = (Math.random() - 0.5) * 2.4;
       s.swayPhase += dt * (1.6 + band.red * 1.4) * (crashing ? 0.2 : 1);
-      if (backdropEl.current) backdropEl.current.style.backgroundPositionX = `${Math.round(-s.pos * 6 - s.curve * 20)}px`;
+      if (backdropEl.current) backdropEl.current.style.backgroundPositionX = `calc(50% + ${Math.round(-s.curve * 14)}px)`; // the far view slides a little on curves
       s.curve += (s.curveTarget - s.curve) * 0.03;
       for (const f of s.snow) {
         f.y += f.v * (1 + band.yellow); f.x -= s.speed * 0.3 + s.curve * 0.2;

@@ -38,7 +38,7 @@
 .display{position:absolute;z-index:1;display:grid;grid-template-rows:1fr auto;align-content:stretch;gap:.18rem;padding:.4rem 1rem .5rem;border-radius:18px;background:linear-gradient(180deg,#02140a,#000 45%,#0a0202);box-shadow:inset 0 0 30px #18e04a44;color:#fff;font-family:"IBM Plex Mono","Courier Prime","Courier New",monospace;text-transform:uppercase;line-height:1.15;overflow:hidden}
 .sleighRun{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges;opacity:.8;transition:opacity .4s}
 .sleighOn{opacity:1}
-.backdrop{position:absolute;left:0;right:0;top:0;height:30%;background-repeat:repeat-x;background-size:auto 100%;background-position:0 bottom;image-rendering:pixelated}
+.backdrop{position:absolute;left:-6%;right:-6%;top:0;height:30%;background-repeat:no-repeat;background-size:cover;background-position:50% bottom;image-rendering:pixelated}
 .sleighFx{opacity:1}
 .dispStatus,.dispNow,.dispProgress{position:relative;z-index:3;justify-self:start;max-width:100%;text-shadow:-2px -2px 0 #000,2px -2px 0 #000,-2px 2px 0 #000,2px 2px 0 #000}
 .dispProgress{justify-self:stretch}
