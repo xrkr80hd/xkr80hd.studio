@@ -133,8 +133,8 @@ export default function MerrySleighRun({ audioRef, playing }) {
 
       // the sleigh, bouncing on the beat
       const bob = Math.round(Math.sin(t / 120) * 0.6 - s.bounce * 3);
-      drawSprite(ctx, SLEIGH, W / 2 - 7 - s.curve * 4, H - 10 + bob);
-      if (beat) { ctx.fillStyle = PAL.yel; ctx.fillRect(W / 2 + 7 - s.curve * 4, H - 6 + bob, 2, 1); }
+      drawSprite(ctx, SLEIGH, W / 2 - 7 - s.curve * 4, H - 15 + bob);
+      if (beat) { ctx.fillStyle = PAL.yel; ctx.fillRect(W / 2 + 7 - s.curve * 4, H - 11 + bob, 2, 1); }
 
       // snow
       ctx.fillStyle = PAL.wht;

@@ -1,5 +1,5 @@
 'use client';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import styles from '../app/merry-chrih-muss/merry.module.css';
 import MerryBulbs from './MerryBulbs';
 import MerrySleighRun from './MerrySleighRun';
@@ -62,6 +62,11 @@ export default function MerryExperience({ fontClass = '', title, artist, audioSr
   const [duration, setDuration] = useState(0);
   const [volume, setVolume] = useState(82);
   const [status, setStatus] = useState('');
+  // The track can finish loading its length before the page wakes up, so read it once on mount too.
+  useEffect(() => {
+    const el = audio.current;
+    if (el && el.readyState >= 1 && Number.isFinite(el.duration)) setDuration(el.duration);
+  }, []);
   const pct = duration > 0 ? Math.min(100, (current / duration) * 100) : 0;
 
   async function play() {
@@ -141,7 +146,7 @@ export default function MerryExperience({ fontClass = '', title, artist, audioSr
 
         <audio ref={audio} src={audioSrc} preload="metadata" loop={loop}
           onPlay={() => { setPlaying(true); setTransport('play'); }} onPause={() => setPlaying(false)} onEnded={() => { setPlaying(false); setCurrent(0); setTransport(null); }}
-          onTimeUpdate={() => setCurrent(audio.current.currentTime)}
+          onTimeUpdate={() => { const el = audio.current; setCurrent(el.currentTime); if (!duration && Number.isFinite(el.duration)) setDuration(el.duration); }}
           onLoadedMetadata={() => setDuration(audio.current.duration)} onDurationChange={() => setDuration(audio.current.duration)}
           onError={() => { setPlaying(false); setStatus('The track could not load. Please refresh and try again.'); }} />
       </div>
