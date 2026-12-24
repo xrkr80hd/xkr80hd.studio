@@ -902,3 +902,11 @@ dialog:has(.player-card){width:min(440px,94vw);padding:20px}
 .player-card .pc-photo{display:flex;flex-direction:column;align-items:center;gap:12px}
 .player-card .pc-photo .avatar{width:112px;height:112px;border-radius:22px;font-size:46px;border:3px solid #ffffff59}
 .player-card .pc-save{width:100%;min-height:52px;margin:4px 0 0}
+.stage .stage-head,.stage-only .stage-head{position:relative;justify-content:center}.stage-head .timer{position:absolute;right:0;top:50%;transform:translateY(-50%)}
+.stage-head .eyebrow{position:absolute;left:0;top:50%;transform:translateY(-50%)}
+.round-banner{display:flex;align-items:center;justify-content:center;gap:14px;margin:0 auto}
+.round-banner::before,.round-banner::after{content:'';width:clamp(24px,7vw,120px);height:3px;border-radius:3px;background:linear-gradient(90deg,transparent,#ffd23f)}
+.round-banner::after{transform:scaleX(-1)}
+.round-banner b{font-size:clamp(20px,3.2vw,40px);font-weight:900;letter-spacing:.14em;text-transform:uppercase;line-height:1.1;white-space:nowrap;background:linear-gradient(180deg,#fff6c9 15%,#ffd23f 55%,#ff9a3c);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 #7a2a5e) drop-shadow(0 0 14px #ffb83f66)}
+.stage-only .round-banner b{font-size:3.6vh}
+@media(max-width:600px){.stage-head .eyebrow{position:static;transform:none}.round-banner b{font-size:18px}.round-banner::before,.round-banner::after{width:20px}}
