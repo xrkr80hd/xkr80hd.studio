@@ -140,8 +140,8 @@ let hostBuzz={},rpsNow=null;
 // On unless the Game Master switches it off.
 function tieOn(){return settings().tiebreaker!==false;}
 // A step-by-step pop-up, like the other tours.
-// Pick-a-number stays off until the database function knows it.
-const NUMBER_GAME=false;
+// Pick-a-number needs the database function that accepts kind=number.
+const NUMBER_GAME=true;
 const tieTourSteps=[
  ...(NUMBER_GAME?[{title:'Two games take turns',text:'Close buzzes alternate. First, pick a number: you secretly tap 1–10, both players guess, and the closest wins. If they are just as close, it goes to rock, paper, scissors. The next close buzz is rock, paper, scissors.'}]:[]),
  {title:'✊✋✌️ Rock, paper, scissors',text:'It settles who answers when two teams buzz almost together. You need 3 or more teams.'},
