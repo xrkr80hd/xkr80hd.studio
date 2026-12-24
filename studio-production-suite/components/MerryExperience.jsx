@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import styles from '../app/merry-chrih-muss/merry.module.css';
 import MerryBulbs from './MerryBulbs';
+import MerryKeyedTitle from './MerryKeyedTitle';
 import { connectMerryAudio, setMerryVolume } from '../lib/merry-audio';
 import { merryTrack, merrySource } from '../lib/merry-track';
 import MerrySleighRun from './MerrySleighRun';
@@ -76,8 +77,9 @@ function Cane({ src, side }) {
   </svg>;
 }
 
-function TitleArt({ src, poster, title }) {
-  // SLOT: Trav's animated lit-up title. Set titleArt in lib/merry-chrih-muss.js.
+function TitleArt({ src, poster, keyVideo, title }) {
+  // SLOT: Trav's animated lit-up title. Set titleArt (and titleKeyVideo) in lib/merry-chrih-muss.js.
+  if (keyVideo) return <div className={styles.titleArt} data-slot="title-art"><MerryKeyedTitle video={keyVideo} fallback={src} title={title} className={styles.keyedTitle} canvasClassName={styles.keyedCanvas} /></div>;
   if (src) {
     const isVideo = /\.(webm|mp4|mov)$/i.test(src);
     return <div className={`${styles.titleArt} ${isVideo ? styles.titleArtVideo : ''}`} data-slot="title-art">
@@ -92,7 +94,7 @@ function TitleArt({ src, poster, title }) {
   </div>;
 }
 
-export default function MerryExperience({ fontClass = '', title, artist, audioSrc, downloadName, titleArt, titleArtPoster, candyCanes, downloadPlate, playerSkin, skinWindow, driverSprite, backdrop, roads, videoSrc, videoPoster }) {
+export default function MerryExperience({ fontClass = '', title, artist, audioSrc, downloadName, titleArt, titleArtPoster, titleKeyVideo, candyCanes, downloadPlate, playerSkin, skinWindow, driverSprite, backdrop, roads, videoSrc, videoPoster }) {
   const audio = useRef(null);
   const musicVideo = useRef(null);
   // Counters for the admin page: one per page visit, one per new playback, one per download tap.
@@ -154,7 +156,7 @@ export default function MerryExperience({ fontClass = '', title, artist, audioSr
     <div className={styles.eyebrow}><span className={styles.dot} /> Merry Chrih-Musss from XRKR80HD <span className={styles.dot} /></div>
 
     <section className={styles.stage} aria-label={`${title} player`}>
-      <TitleArt src={titleArt} poster={titleArtPoster} title={title} />
+      <TitleArt src={titleArt} poster={titleArtPoster} keyVideo={titleKeyVideo} title={title} />
 
       <div className={styles.radio}>
         {/* SLOT: player skin with the center screen cut out. Set playerSkin + skinWindow in lib/merry-chrih-muss.js. */}

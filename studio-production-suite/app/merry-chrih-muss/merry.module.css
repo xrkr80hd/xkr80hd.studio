@@ -113,3 +113,5 @@
 @media (prefers-reduced-motion:reduce){.snow,.wire i,.isPlaying,.titleArt,.placeholderTitle span span,.download,.bigDownload,.cane,.chase i,.dot,.readoutTop,.reel{animation:none}}
 
 .titleArt img{filter:drop-shadow(3px 5px 0 #000a)}
+.keyedTitle{display:block;width:100%;max-width:920px;filter:drop-shadow(3px 5px 0 #000a)}
+.keyedCanvas{display:block;width:100%;height:auto;aspect-ratio:720/326}
