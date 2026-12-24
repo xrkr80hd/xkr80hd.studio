@@ -83,10 +83,10 @@
 @keyframes chase{0%{opacity:1}50%{opacity:.15}}
 .dlText{white-space:nowrap}
 .caneArt{width:clamp(36px,10vw,96px);filter:drop-shadow(2px 4px 4px #000a)}
-.bigDownload.plated{container-type:inline-size;box-sizing:border-box;width:min(600px,68vw);aspect-ratio:1100/359;padding:6% 9% 5%;flex-direction:column;justify-content:center;align-items:center;gap:.9cqw;border:0;border-radius:0;background:center/100% 100% no-repeat;box-shadow:none;filter:drop-shadow(0 4px 0 #000a) drop-shadow(0 0 16px #ffd40077)}
-.bigDownload.plated .dlText{font-size:7cqw;line-height:1;letter-spacing:.4cqw}
-.bigDownload.plated em{font-size:4.4cqw;line-height:1;padding:.5cqw 2cqw;border-radius:.8cqw;transform:rotate(-4deg);box-shadow:0 .5cqw 0 #7a0000}
-.bigDownload.plated svg{width:6.4cqw;height:6.4cqw;stroke-width:3;filter:drop-shadow(.4cqw .4cqw 0 #5a0000)}
+.bigDownload.plated{container-type:inline-size;box-sizing:border-box;width:min(600px,68vw);aspect-ratio:1100/359;padding:6% 9% 5%;flex-direction:column;justify-content:center;align-items:center;gap:.8cqw;border:0;border-radius:0;background:center/100% 100% no-repeat;box-shadow:none;filter:drop-shadow(0 4px 0 #000a) drop-shadow(0 0 16px #ffd40077)}
+.bigDownload.plated .dlText{font-size:9.6cqw;line-height:1;letter-spacing:.5cqw}
+.bigDownload.plated em{font-size:5.4cqw;line-height:1;padding:.6cqw 2.4cqw;border-radius:.8cqw;transform:rotate(-4deg);box-shadow:0 .5cqw 0 #7a0000}
+.bigDownload.plated svg{width:7.2cqw;height:7.2cqw;stroke-width:3;filter:drop-shadow(.4cqw .4cqw 0 #5a0000)}
 .bigDownload.plated:active{transform:translateY(2px)}
 .bigDownload{position:relative;display:inline-flex;align-items:center;gap:.55rem;padding:.75rem 1.2rem;border:3px solid #fff;border-radius:7px;background:repeating-linear-gradient(45deg,#e3001b 0 14px,#b80016 14px 28px);color:#fff;text-decoration:none;font-family:var(--silly);font-size:clamp(17px,4.6vw,34px);letter-spacing:2px;-webkit-text-stroke:1px #5a0000;text-shadow:3px 3px 0 #5a0000,0 0 14px #ffd400;box-shadow:0 5px 0 #5a0000,0 0 0 4px #18e04a,0 0 0 7px #ffd400,0 0 28px 6px #ffd400aa;animation:wiggle 1.4s ease-in-out infinite;transition:transform .12s}
 .bigDownload:hover{transform:translateY(-2px) scale(1.03)}
