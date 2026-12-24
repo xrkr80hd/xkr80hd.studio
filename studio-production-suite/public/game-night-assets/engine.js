@@ -17,6 +17,9 @@ export function view(game,p0){const c=current(game,p0),p={...p0,players:(p0.play
 export function validate(g){if(!g||typeof g.name!=='string'||g.name.length>120||!Array.isArray(g.rounds)||g.rounds.length!==2)throw Error('Invalid game file');for(const r of g.rounds){if(!Array.isArray(r)||r.length!==6)throw Error('Each round needs six categories');for(const c of r){if(typeof c.name!=='string'||!Array.isArray(c.clues)||c.clues.length!==5)throw Error('Each category needs five clues');for(const q of c.clues){if(typeof q.question!=='string'||typeof q.answer!=='string'||!Number.isFinite(q.value)||q.value<0)throw Error('Invalid clue');if(q.media&&!validLinkedMedia(q.media)&&!/^data:(image\/(png|jpeg|webp|gif)|video\/(mp4|webm)|audio\/(mpeg|wav|x-wav|ogg));base64,/.test(q.media.data))throw Error('Unsupported media');}}}if(!g.final||typeof g.final.answer!=='string')throw Error('Final clue is missing');return g;}
 
 export function representative(play,teamId){if(!play.teamMode)return (play.players||[]).find(p=>p.id===teamId)||play.teams.find(t=>t.id===teamId);const members=(play.players||[]).filter(p=>p.teamId===teamId);return members.length?members[(play.turns?.[teamId]||0)%members.length]:null;}
+// One phone can cover several teammates: the captain's phone signs in each teammate without one (mates) and
+// acts as whichever of them is up.
+export function actingId(v,me,mates){if(!v.teamMode||!mates?.length)return me;const team=v.players.find(p=>p.id===me)?.teamId,mine=id=>mates.includes(id)&&v.players.some(p=>p.id===id&&p.teamId===team);if(mine(v.winnerPlayer))return v.winnerPlayer;const up=v.answerers?.[team]?.id;return mine(up)?up:me;}
 // The teammate on turn both picks and answers; the turn rotates to the next teammate after every clue.
 export function answerer(play,teamId){return representative(play,teamId);}
 

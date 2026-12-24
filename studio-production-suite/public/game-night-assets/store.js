@@ -2,7 +2,7 @@ let db;export async function openStore(){db=await new Promise((resolve,reject)=>
 function localRead(key){return new Promise((resolve,reject)=>{const r=db.transaction('data').objectStore('data').get(key);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});}
 function localWrite(key,value){return new Promise((resolve,reject)=>{const t=db.transaction('data','readwrite');t.objectStore('data').put(value,key);t.oncomplete=resolve;t.onerror=()=>reject(t.error);});}
 export const endpoint=window.GAME_NIGHT_CLOUD?'/api/game-night/room':'https://goufiujqycnkvewkvegq.supabase.co/functions/v1/family-game';
-export async function api(action,room,data={}){const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,code:room?.code,token:room.token,data}),signal:AbortSignal.timeout(12000)});const d=await r.json();if(!r.ok||d.error)throw Error(d.error||'Room request failed');return d;}
+export async function api(action,room,data={}){const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,code:room?.code,token:room.token,data}),signal:AbortSignal.timeout(action==='read'?6000:9000)});const d=await r.json();if(!r.ok||d.error)throw Error(d.error||'Room request failed');return d;}
 
 let cloudVersion=0,cloudUser=null,cloudQueue=Promise.resolve();
 export async function read(key){if(window.GAME_NIGHT_CLOUD&&key==='studio'){const response=await fetch('/api/game-night/workspace',{cache:'no-store'}),data=await response.json();if(!response.ok)throw Error(data.error||'Sign in again to load games');cloudVersion=data.version;cloudUser=data.username;window.GAME_USER={username:data.username,owner:data.owner};return data.snapshot;}return localRead(key);}
@@ -14,3 +14,6 @@ export const loadSharedCategories=()=>categoryRequest('GET').then(d=>d.categorie
 export const saveSharedCategory=category=>categoryRequest('PUT',{category}).then(d=>d.category);
 export const rescueCategories=categories=>categoryRequest('POST',{categories}).then(d=>d.added);
 export const deleteSharedCategory=id=>categoryRequest('DELETE',null,'?id='+encodeURIComponent(id));
+
+// Slow networks: try again only when no reply arrived. "Already sent" on a retry means the first try landed (returns null).
+export async function sendSafely(send,wait=350){for(let attempt=1;;attempt++){try{return await send();}catch(e){const lost=e.name==='TypeError'||e.name==='TimeoutError'||e.name==='AbortError'||e.name==='SyntaxError';if(attempt>1&&/already (buzzed|sent)/i.test(e.message))return null;if(!lost||attempt>=3)throw e;await new Promise(done=>setTimeout(done,wait*attempt));}}}
