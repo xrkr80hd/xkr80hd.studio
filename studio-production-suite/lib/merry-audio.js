@@ -3,6 +3,7 @@
 // Colors map to slices of the music: red = bass, green = low mids, blue = upper mids, yellow = highs.
 const BANDS = { red: [1, 6], green: [7, 22], blue: [23, 70], yellow: [71, 180] };
 let graph = null;
+let wantedVolume = 0.82;
 let cache = { at: -1, bands: null };
 const peaks = { red: 60, green: 60, blue: 60, yellow: 60 };
 
@@ -22,12 +23,28 @@ export function connectMerryAudio(audioEl) {
     const analyser = ctx.createAnalyser();
     analyser.fftSize = 512;
     analyser.smoothingTimeConstant = 0.55;
+    // Volume goes through a gain step: iPhones ignore <audio>.volume, but they obey this.
+    // The analyser sits before it, so the lights don't dim when the music is turned down.
+    const gain = ctx.createGain();
+    gain.gain.value = wantedVolume;
     source.connect(analyser);
-    analyser.connect(ctx.destination);
-    graph = { el: audioEl, ctx, analyser, bins: new Uint8Array(analyser.frequencyBinCount) };
+    analyser.connect(gain);
+    gain.connect(ctx.destination);
+    audioEl.volume = 1;
+    graph = { el: audioEl, ctx, analyser, gain, bins: new Uint8Array(analyser.frequencyBinCount) };
     return graph;
   } catch {
     return null;
+  }
+}
+
+// Set the player volume from 0 to 1. Works on iPhones too once the sound path exists.
+export function setMerryVolume(audioEl, v) {
+  wantedVolume = Math.min(1, Math.max(0, v));
+  if (graph && graph.el === audioEl) {
+    graph.gain.gain.setTargetAtTime(wantedVolume, graph.ctx.currentTime, 0.02);
+  } else if (audioEl) {
+    audioEl.volume = wantedVolume; // desktop browsers before the first play
   }
 }
 

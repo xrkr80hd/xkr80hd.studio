@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import styles from '../app/merry-chrih-muss/merry.module.css';
 import MerryBulbs from './MerryBulbs';
-import { connectMerryAudio } from '../lib/merry-audio';
+import { connectMerryAudio, setMerryVolume } from '../lib/merry-audio';
 import MerrySleighRun from './MerrySleighRun';
 
 function clock(value) {
@@ -73,8 +73,9 @@ export default function MerryExperience({ fontClass = '', title, artist, audioSr
   async function play() {
     const el = audio.current; if (!el) return;
     setStatus('');
+    setMerryVolume(el, volume / 100);
     connectMerryAudio(el); // must happen during the tap, before play(), for iPhones
-    try { el.volume = volume / 100; await el.play(); setTransport('play'); }
+    try { await el.play(); setTransport('play'); }
     catch { setStatus('Playback could not start. Tap play to try again.'); }
   }
   function stop() {
@@ -99,7 +100,7 @@ export default function MerryExperience({ fontClass = '', title, artist, audioSr
   }
   function changeVolume(value) {
     setVolume(value);
-    if (audio.current) audio.current.volume = value / 100;
+    setMerryVolume(audio.current, value / 100);
   }
   const win = skinWindow || {};
 
