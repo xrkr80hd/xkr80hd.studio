@@ -888,3 +888,4 @@ body.hide-top .top{display:none!important}
 .rps-picks button{display:flex;align-items:center;justify-content:center;gap:16px;padding:8px 16px;border-radius:18px;border:2px solid #fff4;background:#ffffff1a;color:#fff;font-size:1.6rem;text-transform:capitalize}
 .rps-picks img{width:84px;height:84px}
 .gm-cat{margin-top:12px}.gm-cat h4{margin:0 0 6px;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:#ffe9a6}.gm-tools-grid .gm-wide{grid-column:1/-1}
+.gm-how summary{cursor:pointer;font-size:14px;font-weight:800;color:#ffd23f;padding:4px 0}.gm-how p{margin-top:4px}
