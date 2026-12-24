@@ -26,6 +26,6 @@ export const MERRY = {
     { src: '/assets/merry-chrih-muss/road-hazard.mp4', poster: '/assets/merry-chrih-muss/road-hazard.jpg', hazard: true },
   ],
   // Music video (.mp4). null = "video coming soon" slot.
-  videoSrc: null,
-  videoPoster: null,
+  videoSrc: '/assets/merry-chrih-muss/music-video.mp4',
+  videoPoster: '/assets/merry-chrih-muss/music-video-poster.jpg',
 };

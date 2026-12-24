@@ -93,6 +93,7 @@ function TitleArt({ src, poster, title }) {
 
 export default function MerryExperience({ fontClass = '', title, artist, audioSrc, downloadName, titleArt, titleArtPoster, candyCanes, downloadPlate, playerSkin, skinWindow, driverSprite, backdrop, roads, videoSrc, videoPoster }) {
   const audio = useRef(null);
+  const musicVideo = useRef(null);
   const [playing, setPlaying] = useState(false);
   const [transport, setTransport] = useState(null);
   const [loop, setLoop] = useState(false);
@@ -112,6 +113,7 @@ export default function MerryExperience({ fontClass = '', title, artist, audioSr
     setStatus('');
     setMerryVolume(el, volume / 100);
     connectMerryAudio(el); // must happen during the tap, before play(), for iPhones
+    if (musicVideo.current && !musicVideo.current.paused) musicVideo.current.pause(); // one song at a time
     try { await el.play(); setTransport('play'); }
     catch { setStatus('Playback could not start. Tap play to try again.'); }
   }
@@ -205,7 +207,7 @@ export default function MerryExperience({ fontClass = '', title, artist, audioSr
     <section className={styles.videoSection} aria-label={`${title} video`} data-slot="video">
       <div className={styles.sectionLabel}><span>Watch the video</span></div>
       {videoSrc
-        ? <video className={styles.video} src={videoSrc} poster={videoPoster || undefined} controls playsInline preload="metadata" />
+        ? <video ref={musicVideo} className={styles.video} src={videoSrc} poster={videoPoster || undefined} controls playsInline preload="metadata" onPlay={() => { const el = audio.current; if (el && !el.paused) { el.pause(); setTransport('pause'); } }} />
         : <div className={styles.videoPlaceholder} aria-hidden="true"><span className={styles.reel} /></div>}
     </section>
 
