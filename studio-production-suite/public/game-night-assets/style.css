@@ -940,3 +940,12 @@ dialog:has(.game-menu-card){width:min(320px,92vw);padding:14px}
 .game-menu-card{display:flex;flex-direction:column;gap:10px;text-align:center;padding:0 6px 6px}
 .game-menu-card h2{margin:-18px 34px 4px;font-size:19px;line-height:1.25}
 .game-menu-card button{box-sizing:border-box;width:100%;height:46px;margin:0;transform:none}
+/* Game card: title, meta, centred dots, then Host and Edit sharing the bottom row. */
+.games-library .game-library-grid>*{height:168px}
+.games-library .game-card{padding:12px}
+.games-library .game-card h2{margin:0;font-size:19px}
+.games-library .game-card small{margin-top:3px}
+.games-library .game-card .actions{grid-template-columns:minmax(0,1fr) minmax(0,1fr);row-gap:10px;column-gap:8px}
+.games-library .game-card .actions [data-action="game-menu"]{grid-column:1/-1;grid-row:1;justify-self:center;width:64px;height:22px;min-height:22px;line-height:1;padding:0;font-size:17px;letter-spacing:.12em;border-width:1px;border-radius:999px;border-color:#ffffff38;background:#ffffff14;color:#fff}
+.games-library .game-card .actions [data-action="game-menu"]:hover{background:#ffffff2b;border-color:#ffffff80}
+.games-library .game-card .actions [data-action="setup"],.games-library .game-card .actions [data-action="edit-game"]{grid-row:2;height:42px;min-height:42px;font-size:14px}
