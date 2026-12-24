@@ -6,8 +6,8 @@ export const MERRY = {
   audioSrc: '/assets/merry-chrih-muss/merry-chrih-muss.mp3',
   downloadName: 'Merry-Chrih-Muss - XRKR80HD.mp3',
   // Animated lit-up title that hangs above the player (.webm/.mp4 or .gif/.png/.webp). null = built-in placeholder.
-  titleArt: '/assets/merry-chrih-muss/title-endcard.mp4',
-  titleArtPoster: '/assets/merry-chrih-muss/title-endcard.jpg',
+  // Trav's end-card title, cut out of its black background: plays once, holds the last frame 5 seconds, plays again.
+  titleArt: '/assets/merry-chrih-muss/title-endcard.webp',
   // Player skin: a wide image with the center screen cut out (transparent), like XRKR Radio's skin.
   // The track readout is drawn inside skinWindow (percent insets from each edge of the image).
   // Trav's candy canes on each side of the download button, and the button plate the words sit on. null = built-in drawn ones.
