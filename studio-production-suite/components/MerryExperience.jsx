@@ -103,7 +103,7 @@ export default function MerryExperience({ fontClass = '', title, artist, audioSr
   useEffect(() => { merryTrack('visit', { source: merrySource() }); }, []);
   const [playing, setPlaying] = useState(false);
   const [transport, setTransport] = useState(null);
-  const [loop, setLoop] = useState(false);
+  const [loop, setLoop] = useState(true); // repeat on: the song goes straight back to the start
   const [current, setCurrent] = useState(0);
   const [duration, setDuration] = useState(0);
   const [volume, setVolume] = useState(82);
@@ -190,7 +190,7 @@ export default function MerryExperience({ fontClass = '', title, artist, audioSr
           <Cane src={candyCanes?.left} side="left" />
           <a className={`${styles.bigDownload} ${downloadPlate ? styles.plated : ''}`} href={audioSrc} download={downloadName} onClick={() => merryTrack('download')} style={downloadPlate ? { backgroundImage: `url(${downloadPlate})` } : undefined}>
             {!downloadPlate && ['top', 'bottom'].map((edge, e) => <span key={edge} className={`${styles.chase} ${styles[edge]}`} aria-hidden="true">{Array.from({ length: 9 }, (_, i) => <i key={i} style={{ '--c': BULB_COLORS[(i + e) % 4], '--d': `${((i + e) % 4) * 0.18}s` }} />)}</span>)}
-            <Icon type="download" /><span className={styles.dlText}>DOWNLOAD HERE!</span><em>FREE</em>
+            <em>FREE</em><span className={styles.dlText}>DOWNLOAD HERE!</span><Icon type="download" />
           </a>
           <Cane src={candyCanes?.right} side="right" />
         </div>
@@ -201,7 +201,7 @@ export default function MerryExperience({ fontClass = '', title, artist, audioSr
           <input className={styles.volInput} type="range" min="0" max="100" step="1" value={volume} aria-label="Volume" style={{ '--progress': `${volume}%` }} onChange={(e) => changeVolume(Number(e.target.value))} />
         </div>
 
-        <audio ref={audio} src={audioSrc} preload="metadata" loop={loop}
+        <audio ref={audio} src={audioSrc} preload="auto" loop={loop}
           onPlay={() => { setPlaying(true); setTransport('play'); if (!playCounted.current) { playCounted.current = true; merryTrack('play'); } }} onPause={() => setPlaying(false)} onEnded={() => { setPlaying(false); setCurrent(0); setTransport(null); playCounted.current = false; }}
           onTimeUpdate={() => { const el = audio.current; setCurrent(el.currentTime); if (!duration && Number.isFinite(el.duration)) setDuration(el.duration); }}
           onLoadedMetadata={() => setDuration(audio.current.duration)} onDurationChange={() => setDuration(audio.current.duration)}
