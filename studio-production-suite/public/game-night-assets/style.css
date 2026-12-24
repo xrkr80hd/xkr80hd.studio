@@ -1029,3 +1029,7 @@ html.phone-mode .join.phone.phone-in .buzzer .buzz-why{display:none}
 /* While answering, the locked buzzer is just in the way. */
 html.phone-mode .join.phone:has(>#answer-form)>.buzzer{display:none}
 html.phone-mode .join.phone>#answer-form>button:last-of-type{grid-column:1/-1}
+/* Refresh notice: stacked and centred, so the words stay inside the box and the button. */
+.update-bar{flex-direction:column;align-items:stretch;gap:12px;width:min(360px,calc(100vw - 32px));padding:14px;text-align:center;line-height:1.35}
+.update-bar b{font-size:19px;line-height:1.2;margin-bottom:4px;white-space:nowrap}
+.update-bar button{width:100%;min-height:48px;padding:0 12px;font-size:17px;line-height:1.2;white-space:nowrap}
