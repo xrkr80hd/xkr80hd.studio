@@ -1,7 +1,7 @@
 let db;export async function openStore(){db=await new Promise((resolve,reject)=>{const r=indexedDB.open('shane-game-night',1);r.onupgradeneeded=()=>r.result.createObjectStore('data');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});}
 function localRead(key){return new Promise((resolve,reject)=>{const r=db.transaction('data').objectStore('data').get(key);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});}
 function localWrite(key,value){return new Promise((resolve,reject)=>{const t=db.transaction('data','readwrite');t.objectStore('data').put(value,key);t.oncomplete=resolve;t.onerror=()=>reject(t.error);});}
-export const endpoint=window.GAME_NIGHT_CLOUD?'/api/game-night/room':'https://goufiujqycnkvewkvegq.supabase.co/functions/v1/family-game';
+export const endpoint=window.GAME_NIGHT_CLOUD||window.GAME_NIGHT_LOCAL?'/api/game-night/room':'https://goufiujqycnkvewkvegq.supabase.co/functions/v1/family-game';
 export async function api(action,room,data={}){const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,code:room?.code,token:room.token,data}),signal:AbortSignal.timeout(action==='read'?6000:9000)});const d=await r.json();if(!r.ok||d.error)throw Error(d.error||'Room request failed');return d;}
 
 let cloudVersion=0,cloudUser=null,cloudQueue=Promise.resolve();

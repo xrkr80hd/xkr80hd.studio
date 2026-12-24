@@ -853,3 +853,38 @@ body.hide-top .top{display:none!important}
 .pass-phone{margin:10px 0;padding:14px;border-radius:14px;background:var(--gold,#ffcb46);color:#14102d;font-size:1.35rem;font-weight:800;text-align:center}
 .mate-card summary{cursor:pointer;font-weight:700}
 .mate-card .list-row{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+#rps{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vmin;padding:4vmin;background:#0c081e;color:#fff;text-align:center}
+#rps h2{font-size:clamp(3rem,12vmin,14rem);margin:0;color:var(--gold,#ffcb46)}
+#rps p{font-size:clamp(1.2rem,3.5vmin,4rem);margin:0}
+#rps i{opacity:.6;margin:0 .5em}
+.rps-stage{display:flex;justify-content:space-between;align-self:stretch;margin:0 -4vmin;--h:min(38vw,52vh)}
+.rps-stage[hidden]{display:none}
+.rps-side{display:flex;flex-direction:column;align-items:center;gap:1vmin}
+.rps-side .rps-arm img{margin:calc(var(--h) * -.14) 0}
+.rps-card{position:relative;overflow:hidden;display:flex;align-items:center;gap:2vmin;box-sizing:border-box;min-width:calc(var(--h) * .9);max-width:46vw;white-space:nowrap;margin:1vmin 3vw 0;padding:1.6vmin 2.4vmin;text-align:left;border:3px solid transparent;border-radius:2.4vmin;background:linear-gradient(135deg,#241a44,#120c28) padding-box,linear-gradient(135deg,#fff1b8,#c9951f 35%,var(--team) 70%,#fff1b8) border-box;box-shadow:0 1.4vmin 4vmin #0009,0 0 3vmin color-mix(in srgb,var(--team) 45%,transparent);transition:transform .4s,opacity .4s}
+.rps-card::after{content:'';position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,#fff3,transparent);animation:rps-shine 3.2s ease-in-out infinite}
+@keyframes rps-shine{0%,55%{left:-60%}100%{left:130%}}
+.rps-card img,.rps-card i{flex:none;width:clamp(48px,10vmin,130px);height:clamp(48px,10vmin,130px);border-radius:50%;border:3px solid var(--team);object-fit:cover}
+.rps-card i{display:grid;place-items:center;margin:0;opacity:1;font:800 clamp(1.5rem,5vmin,4rem) system-ui;background:color-mix(in srgb,var(--team) 35%,#120c28)}
+.rps-card div{min-width:0}.rps-card b,.rps-card small{overflow:hidden;text-overflow:ellipsis}
+.rps-card b{display:block;font-size:clamp(1.2rem,4.4vmin,4rem);line-height:1.1}
+.rps-card small{display:block;font-size:clamp(.8rem,2.2vmin,2rem);letter-spacing:.06em;text-transform:uppercase;color:#ffe9a6}
+.rps-card.won{transform:scale(1.07);box-shadow:0 0 6vmin #ffcb46}
+.rps-card.lost{opacity:.5}
+.rps-side img{width:var(--h);height:var(--h);display:block}
+.rps-side.left .rps-arm{transform-origin:8% 50%;--swing:-13deg}
+.rps-side.right .rps-arm{transform-origin:92% 50%;--swing:13deg}
+.rps-arm.shake{animation:rps-pump 1s ease-in-out infinite}
+@keyframes rps-pump{0%,100%{transform:rotate(0)}50%{transform:rotate(var(--swing))}}
+.rps-bg{display:flex;justify-content:center;gap:1.4vw;flex:none}
+.rps-bg span{display:grid;place-items:center;width:18vw;height:clamp(56px,11vh,150px);border:3px solid transparent;border-radius:1.4vw;font:900 2.8vw/1 system-ui;text-transform:uppercase;letter-spacing:.04em;color:#ffffff38;background:linear-gradient(160deg,#1d1538,#100a22) padding-box,linear-gradient(160deg,#c9951f88,#c9951f22 50%,#c9951f77) border-box;transition:color .2s,transform .25s,box-shadow .25s}
+.rps-bg span.past{color:#ffe9a699}
+.rps-bg span.lit{color:#ffdd6e;transform:scale(1.1);background:linear-gradient(160deg,#3a2a66,#1a1036) padding-box,linear-gradient(135deg,#fff1b8,#c9951f 40%,#fff1b8) border-box;box-shadow:0 0 3.5vw #ffcb4677,inset 0 0 2vw #ffcb4622;text-shadow:0 0 1.4vw #ffcb46aa}
+#rps:not(.counting) .rps-bg{opacity:.4}
+@media(min-width:700px){#rps.counting .rps-head{visibility:hidden}}
+@media(max-width:699px){.rps-bg{display:none}}
+.rps-pass{font-weight:800}
+.rps-picks{display:grid;gap:14px;width:min(100%,420px)}
+.rps-picks button{display:flex;align-items:center;justify-content:center;gap:16px;padding:8px 16px;border-radius:18px;border:2px solid #fff4;background:#ffffff1a;color:#fff;font-size:1.6rem;text-transform:capitalize}
+.rps-picks img{width:84px;height:84px}
+.gm-cat{margin-top:12px}.gm-cat h4{margin:0 0 6px;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:#ffe9a6}.gm-tools-grid .gm-wide{grid-column:1/-1}
