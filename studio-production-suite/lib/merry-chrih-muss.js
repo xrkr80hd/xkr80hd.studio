@@ -6,7 +6,8 @@ export const MERRY = {
   audioSrc: '/assets/merry-chrih-muss/merry-chrih-muss.mp3',
   downloadName: 'Merry-Chrih-Muss - XRKR80HD.mp3',
   // Animated lit-up title that hangs above the player (.webm/.mp4 or .gif/.png/.webp). null = built-in placeholder.
-  titleArt: null,
+  titleArt: '/assets/merry-chrih-muss/title-endcard.mp4',
+  titleArtPoster: '/assets/merry-chrih-muss/title-endcard.jpg',
   // Player skin: a wide image with the center screen cut out (transparent), like XRKR Radio's skin.
   // The track readout is drawn inside skinWindow (percent insets from each edge of the image).
   playerSkin: '/assets/merry-chrih-muss/merry-radio-skin.webp',

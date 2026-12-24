@@ -38,13 +38,40 @@ function Silly({ text }) {
   return [...text].map((ch, i) => ch === ' ' ? ' ' : <span key={i} style={{ '--c': BULB_COLORS[i % 4], '--r': `${((i * 53) % 18) - 9}deg`, '--d': `${(i % 5) * 0.12}s` }}>{ch}</span>);
 }
 
-function TitleArt({ src, title }) {
+// Plays the title card once, holds the last frame, fades and plays it again.
+function TitleVideo({ src, poster, title }) {
+  const ref = useRef(null);
+  const [fade, setFade] = useState(false);
+  useEffect(() => {
+    const v = ref.current;
+    if (!v) return;
+    let t1, t2;
+    const onEnded = () => {
+      t1 = setTimeout(() => {
+        setFade(true);
+        t2 = setTimeout(() => {
+          v.currentTime = 0;
+          v.play().catch(() => {});
+          setFade(false);
+        }, 450);
+      }, TITLE_HOLD_MS);
+    };
+    v.addEventListener('ended', onEnded);
+    v.play().catch(() => {});
+    return () => { v.removeEventListener('ended', onEnded); clearTimeout(t1); clearTimeout(t2); };
+  }, [src]);
+  return <video ref={ref} className={`${styles.titleVideo} ${fade ? styles.titleFade : ''}`} src={src} poster={poster || undefined} autoPlay muted playsInline preload="auto" aria-label={title} />;
+}
+
+const TITLE_HOLD_MS = 5000;
+
+function TitleArt({ src, poster, title }) {
   // SLOT: Trav's animated lit-up title. Set titleArt in lib/merry-chrih-muss.js.
   if (src) {
     const isVideo = /\.(webm|mp4|mov)$/i.test(src);
     return <div className={styles.titleArt} data-slot="title-art">
       {isVideo
-        ? <video src={src} autoPlay muted loop playsInline aria-label={title} />
+        ? <TitleVideo src={src} poster={poster} title={title} />
         : <img src={src} alt={title} />}
     </div>;
   }
@@ -54,7 +81,7 @@ function TitleArt({ src, title }) {
   </div>;
 }
 
-export default function MerryExperience({ fontClass = '', title, artist, audioSrc, downloadName, titleArt, playerSkin, skinWindow, driverSprite, backdrop, roads, videoSrc, videoPoster }) {
+export default function MerryExperience({ fontClass = '', title, artist, audioSrc, downloadName, titleArt, titleArtPoster, playerSkin, skinWindow, driverSprite, backdrop, roads, videoSrc, videoPoster }) {
   const audio = useRef(null);
   const [playing, setPlaying] = useState(false);
   const [transport, setTransport] = useState(null);
@@ -110,7 +137,7 @@ export default function MerryExperience({ fontClass = '', title, artist, audioSr
     <div className={styles.eyebrow}><span className={styles.dot} /> Merry Chrih-Musss from XRKR80HD <span className={styles.dot} /></div>
 
     <section className={styles.stage} aria-label={`${title} player`}>
-      <TitleArt src={titleArt} title={title} />
+      <TitleArt src={titleArt} poster={titleArtPoster} title={title} />
 
       <div className={styles.radio}>
         {/* SLOT: player skin with the center screen cut out. Set playerSkin + skinWindow in lib/merry-chrih-muss.js. */}
