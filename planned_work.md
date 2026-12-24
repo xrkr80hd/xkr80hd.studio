@@ -422,3 +422,7 @@ Buzz timing
 - [ ] Stop autosaving the game during play; instead, when the Game Master leaves the game (Main menu, My games, log out or closing the tab), ask "Do you want to save your game?" Yes / No.
 - [ ] Yes saves the game to the site; No leaves the last saved version.
 - [ ] Keep the 💾 Save game button for saving anytime.
+
+## Game Night: shared phone and tiebreaker (2026-12-24)
+- [x] A teammate without a phone can be added from another teammate's phone; that phone says "Pass the phone to ..." on their turn.
+- [ ] Rock paper scissors tiebreaker (staged, build locally first): when two teams buzz within 0.3s, the Game Master starts it, the TV shows "Rock, paper, scissors, shoot!", both pick secretly on their phones, the winner answers, ties replay.
