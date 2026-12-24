@@ -910,3 +910,29 @@ dialog:has(.player-card){width:min(440px,94vw);padding:20px}
 .round-banner b{font-size:clamp(20px,3.2vw,40px);font-weight:900;letter-spacing:.14em;text-transform:uppercase;line-height:1.1;white-space:nowrap;background:linear-gradient(180deg,#fff6c9 15%,#ffd23f 55%,#ff9a3c);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 #7a2a5e) drop-shadow(0 0 14px #ffb83f66)}
 .stage-only .round-banner b{font-size:3.6vh}
 @media(max-width:600px){.stage-head .eyebrow{position:static;transform:none}.round-banner b{font-size:18px}.round-banner::before,.round-banner::after{width:20px}}
+/* My Games: the art is the stage; buttons and cards sit on its glowing floor. */
+body:has(.games-library) footer{display:none}
+.games-library.divider{position:relative;border:0;margin:0;padding:0 16px 8px;height:calc(100dvh - 128px);min-height:600px;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;border-radius:24px;background:#07041a}
+.games-library .games-hero{position:absolute;inset:0;height:auto;min-height:0;margin:0;border-radius:0}
+.games-library .games-hero-art img{width:100%;height:100%;object-fit:cover;object-position:center top}
+.games-library .games-hero-art:after{display:block;background:linear-gradient(180deg,transparent 62%,rgba(5,3,22,.55))}
+.games-bar,.games-library .game-library-head,.games-library .game-library-grid{position:relative;z-index:2}
+.games-bar{display:flex;flex-direction:column;align-items:center;gap:8px}
+.games-library .games-actions{display:flex;gap:12px;width:min(820px,100%);margin:0 auto}
+.games-library .games-actions button{flex:1 1 0;width:auto;min-height:46px;height:46px;margin:0;padding:0 12px;font-size:15px}
+.games-library .game-library-head{display:none}
+.games-library .game-library-grid{display:flex;flex-wrap:nowrap;justify-content:safe center;gap:14px;overflow-x:auto;scroll-snap-type:x proximity;padding:12px 4px 8px;margin:0}
+.games-library .game-library-grid>*{flex:0 0 262px;width:262px;height:136px;min-height:0!important;box-sizing:border-box;margin:0;scroll-snap-align:start;backdrop-filter:blur(10px)}
+.games-library .game-card{align-items:center;text-align:center;padding:10px 12px;background:rgba(10,6,34,.72)}
+.games-library .game-card .badge{display:none}
+.games-library .game-card h2{margin:2px 0;font-size:18px;line-height:1.2;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.games-library .game-card small{font-size:11px}
+.games-library .game-card .actions{width:100%;padding:0;margin-top:auto;grid-template-columns:1.4fr 1fr auto;gap:7px}
+.games-library .game-card .actions button{width:100%;min-width:42px;min-height:38px;height:38px;margin:0;padding:0 6px;font-size:13px}
+.games-library .new-card{gap:2px;padding:10px;text-align:center;background:rgba(10,6,34,.72);border-color:#ffd23f99;color:#fff}
+.games-library .new-card b{font-size:28px;line-height:1}
+.games-library .new-card small{display:none}
+@media(max-width:700px){.games-library.divider{height:auto;min-height:calc(100dvh - 150px);padding:0 8px 8px}.games-library .games-actions{flex-direction:column;gap:8px}.games-library .games-actions button{flex:none}}
+.games-library .game-card .actions{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px}
+.games-library .game-card .actions button{box-sizing:border-box;border-width:2px;border-style:solid;border-radius:12px;box-shadow:none;transform:none}
+.games-library .game-card .actions [data-action="setup"]{grid-column:auto;border-color:#ff8cc0}
