@@ -72,6 +72,11 @@
 .download{background:repeating-linear-gradient(45deg,#e3001b 0 10px,#fff 10px 20px)!important;color:#8a0000!important;--glow:#ffd400aa;animation:wiggle 1.4s ease-in-out infinite}
 .download svg{filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 2px #fff)}
 @keyframes wiggle{0%,80%,100%{transform:rotate(0)}85%{transform:rotate(-8deg)}90%{transform:rotate(8deg)}95%{transform:rotate(-4deg)}}
+.bigDownload{display:inline-flex;align-items:center;gap:.55rem;margin:.55rem auto 0;padding:.6rem 1.1rem;border:3px solid #fff;border-radius:7px;background:repeating-linear-gradient(45deg,#e3001b 0 14px,#b80016 14px 28px);color:#fff;text-decoration:none;font-family:var(--silly);font-size:clamp(18px,3.4vw,26px);letter-spacing:1px;text-shadow:2px 2px 0 #5a0000;box-shadow:0 4px 0 #5a0000,0 0 18px #ffd40088;animation:wiggle 1.4s ease-in-out infinite;transition:transform .12s}
+.bigDownload:hover{transform:translateY(-2px) scale(1.03)}
+.bigDownload:active{transform:translateY(2px);box-shadow:0 2px 0 #5a0000}
+.bigDownload svg{width:1.15em;height:1.15em;flex:none}
+.bigDownload em{font-style:normal;font-size:.62em;background:#ffd400;color:#7a0000;text-shadow:none;padding:.15em .4em;border-radius:4px;letter-spacing:.5px}
 .grab{margin:.2rem 0 0;text-align:center;font-family:var(--silly);font-size:clamp(14px,2.4vw,18px);letter-spacing:1px;color:#fff;text-shadow:2px 2px 0 #b00000}
 .volumeWrap{display:grid;gap:.35rem;margin-top:.3rem}
 .volLabel{justify-self:center;font-family:"IBM Plex Mono","Courier New",monospace;font-size:.95rem;font-weight:700;letter-spacing:.2em;color:var(--yellow);text-shadow:2px 2px 0 #8a0000}
@@ -92,4 +97,4 @@
 @keyframes spin{to{transform:rotate(360deg)}}
 .footer{justify-content:space-between;margin-top:20px;padding-top:12px;border-top:4px dotted var(--green)}
 @media (max-width:640px){.video,.videoPlaceholder{border-width:4px;border-radius:0;box-shadow:0 0 0 2px var(--red)}.wire i{width:14px;height:22px}.display{padding:.15rem .45rem .2rem;border-radius:10px;gap:0}.dispProgress{font-size:clamp(.6rem,2.8vw,.8rem)}.dispTrack{height:7px}.buttons{gap:6px}.btn{min-width:38px;height:42px;font-size:.95rem;padding:0 .35rem;border-width:2px}.footer{flex-direction:column;gap:6px}}
-@media (prefers-reduced-motion:reduce){.snow,.wire i,.isPlaying,.titleArt,.placeholderTitle span span,.download,.dot,.readoutTop,.reel{animation:none}}
+@media (prefers-reduced-motion:reduce){.snow,.wire i,.isPlaying,.titleArt,.placeholderTitle span span,.download,.bigDownload,.dot,.readoutTop,.reel{animation:none}}

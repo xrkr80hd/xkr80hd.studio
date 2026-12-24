@@ -164,10 +164,9 @@ export default function MerryExperience({ fontClass = '', title, artist, audioSr
           <button type="button" className={styles.btn} aria-label="Next track (starts it over)" onClick={restart}>{'>'}</button>
           <button type="button" className={styles.btn} aria-label="Forward 10 seconds" onClick={() => seekBy(10)}>{'>>'}</button>
           <button type="button" className={`${styles.btn} ${loop ? styles.isLoop : ''}`} aria-label={loop ? 'Repeat on' : 'Repeat off'} aria-pressed={loop} title={loop ? 'Repeat on' : 'Repeat off'} onClick={() => setLoop((v) => !v)}>{loop ? '\u221E' : '\u27F3'}</button>
-          <a className={`${styles.btn} ${styles.download}`} href={audioSrc} download={downloadName} aria-label={`Download ${title}`} title="Download the track"><Icon type="download" /></a>
         </div>
 
-        <p className={styles.grab}>Grab the track, it's free! Tap the candy cane button.</p>
+        <a className={styles.bigDownload} href={audioSrc} download={downloadName}><Icon type="download" /><span>Download the track</span><em>Free</em></a>
 
         <div className={styles.volumeWrap}>
           <span className={styles.volLabel}>VOL {String(volume).padStart(2, '0')}</span>
