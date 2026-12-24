@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import styles from '../app/merry-chrih-muss/merry.module.css';
 import MerryBulbs from './MerryBulbs';
 import { connectMerryAudio, setMerryVolume } from '../lib/merry-audio';
+import { merryTrack, merrySource } from '../lib/merry-track';
 import MerrySleighRun from './MerrySleighRun';
 
 function clock(value) {
@@ -94,6 +95,10 @@ function TitleArt({ src, poster, title }) {
 export default function MerryExperience({ fontClass = '', title, artist, audioSrc, downloadName, titleArt, titleArtPoster, candyCanes, downloadPlate, playerSkin, skinWindow, driverSprite, backdrop, roads, videoSrc, videoPoster }) {
   const audio = useRef(null);
   const musicVideo = useRef(null);
+  // Counters for the admin page: one per page visit, one per new playback, one per download tap.
+  const playCounted = useRef(false);
+  const videoCounted = useRef(false);
+  useEffect(() => { merryTrack('visit', { source: merrySource() }); }, []);
   const [playing, setPlaying] = useState(false);
   const [transport, setTransport] = useState(null);
   const [loop, setLoop] = useState(false);
@@ -119,7 +124,7 @@ export default function MerryExperience({ fontClass = '', title, artist, audioSr
   }
   function stop() {
     const el = audio.current; if (!el) return;
-    el.pause(); el.currentTime = 0; setCurrent(0); setTransport('stop');
+    el.pause(); el.currentTime = 0; setCurrent(0); setTransport('stop'); playCounted.current = false;
   }
   function seekBy(delta) {
     const el = audio.current; if (!el) return;
@@ -181,7 +186,7 @@ export default function MerryExperience({ fontClass = '', title, artist, audioSr
         {/* SLOT: candy canes on both sides of the download button. Set candyCane in lib/merry-chrih-muss.js (one cane, hook facing in on the left; the right one is mirrored). */}
         <div className={styles.downloadRow}>
           <Cane src={candyCanes?.left} side="left" />
-          <a className={`${styles.bigDownload} ${downloadPlate ? styles.plated : ''}`} href={audioSrc} download={downloadName} style={downloadPlate ? { backgroundImage: `url(${downloadPlate})` } : undefined}>
+          <a className={`${styles.bigDownload} ${downloadPlate ? styles.plated : ''}`} href={audioSrc} download={downloadName} onClick={() => merryTrack('download')} style={downloadPlate ? { backgroundImage: `url(${downloadPlate})` } : undefined}>
             {!downloadPlate && ['top', 'bottom'].map((edge, e) => <span key={edge} className={`${styles.chase} ${styles[edge]}`} aria-hidden="true">{Array.from({ length: 9 }, (_, i) => <i key={i} style={{ '--c': BULB_COLORS[(i + e) % 4], '--d': `${((i + e) % 4) * 0.18}s` }} />)}</span>)}
             <Icon type="download" /><span className={styles.dlText}>DOWNLOAD HERE!</span><em>FREE</em>
           </a>
@@ -195,7 +200,7 @@ export default function MerryExperience({ fontClass = '', title, artist, audioSr
         </div>
 
         <audio ref={audio} src={audioSrc} preload="metadata" loop={loop}
-          onPlay={() => { setPlaying(true); setTransport('play'); }} onPause={() => setPlaying(false)} onEnded={() => { setPlaying(false); setCurrent(0); setTransport(null); }}
+          onPlay={() => { setPlaying(true); setTransport('play'); if (!playCounted.current) { playCounted.current = true; merryTrack('play'); } }} onPause={() => setPlaying(false)} onEnded={() => { setPlaying(false); setCurrent(0); setTransport(null); playCounted.current = false; }}
           onTimeUpdate={() => { const el = audio.current; setCurrent(el.currentTime); if (!duration && Number.isFinite(el.duration)) setDuration(el.duration); }}
           onLoadedMetadata={() => setDuration(audio.current.duration)} onDurationChange={() => setDuration(audio.current.duration)}
           onError={() => { setPlaying(false); setStatus('The track could not load. Please refresh and try again.'); }} />
@@ -207,7 +212,7 @@ export default function MerryExperience({ fontClass = '', title, artist, audioSr
     <section className={styles.videoSection} aria-label={`${title} video`} data-slot="video">
       <div className={styles.sectionLabel}><span>Watch the video</span></div>
       {videoSrc
-        ? <video ref={musicVideo} className={styles.video} src={videoSrc} poster={videoPoster || undefined} controls playsInline preload="metadata" onPlay={() => { const el = audio.current; if (el && !el.paused) { el.pause(); setTransport('pause'); } }} />
+        ? <video ref={musicVideo} className={styles.video} src={videoSrc} poster={videoPoster || undefined} controls playsInline preload="metadata" onPlay={() => { const el = audio.current; if (el && !el.paused) { el.pause(); setTransport('pause'); } if (!videoCounted.current) { videoCounted.current = true; merryTrack('video_play'); } }} onEnded={() => { videoCounted.current = false; }} />
         : <div className={styles.videoPlaceholder} aria-hidden="true"><span className={styles.reel} /></div>}
     </section>
 

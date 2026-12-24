@@ -27,5 +27,5 @@ export const MERRY = {
   ],
   // Music video (.mp4). null = "video coming soon" slot.
   videoSrc: '/assets/merry-chrih-muss/music-video.mp4',
-  videoPoster: '/assets/merry-chrih-muss/music-video-poster.jpg',
+  videoPoster: '/assets/merry-chrih-muss/music-video-cover.jpg',
 };
