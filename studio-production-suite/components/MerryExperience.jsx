@@ -118,13 +118,14 @@ export default function MerryExperience({ fontClass = '', title, artist, audioSr
           <MerryBulbs audioRef={audio} playing={playing} />
           <div className={styles.display} style={{ left: win.left, right: win.right, top: win.top, bottom: win.bottom }}>
             <MerrySleighRun audioRef={audio} playing={playing} driverSprite={driverSprite} backdrop={backdrop} roads={roads} />
-            {/* The song name lives above the player, so the screen only shows the time along its bottom edge. */}
-            <div className={styles.dispProgress}>
-              <span>{clock(current)}</span>
-              <div className={styles.dispTrack} onClick={seekTo} role="presentation"><span style={{ width: `${pct}%` }} /></div>
-              <span>{clock(duration)}</span>
-            </div>
+            {/* The screen shows only the road and Trav; the time and progress sit under the player. */}
           </div>
+        </div>
+
+        <div className={styles.timeBar}>
+          <span>{clock(current)}</span>
+          <div className={styles.dispTrack} onClick={seekTo} role="presentation"><span style={{ width: `${pct}%` }} /></div>
+          <span>{clock(duration)}</span>
         </div>
 
         <div className={styles.buttons} role="group" aria-label="Merry Chrih-Muss Radio controls">

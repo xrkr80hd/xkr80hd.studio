@@ -13,7 +13,7 @@ const W2 = 240; // sprite layer
 const H2 = 52;
 const F = W2 / W;
 const DS = 1; // Trav at full sprite size
-const KART_BOTTOM = H2 - 7; // wheels sit just above the time bar
+const KART_BOTTOM = H2 - 3; // wheels sit near the bottom edge of the screen
 const PAL = { d0: '#071a07', d1: '#1f5a1f', d2: '#8bc34a', d3: '#c8f07a', red: '#ff2a2a', yel: '#ffe14a', blu: '#3d8bff', wht: '#f4ffe8', ice: '#9fe8ff' };
 const LIGHTS = [PAL.red, PAL.yel, PAL.blu, '#22ff5a'];
 
