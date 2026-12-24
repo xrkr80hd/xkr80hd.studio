@@ -72,7 +72,17 @@
 .download{background:repeating-linear-gradient(45deg,#e3001b 0 10px,#fff 10px 20px)!important;color:#8a0000!important;--glow:#ffd400aa;animation:wiggle 1.4s ease-in-out infinite}
 .download svg{filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 2px #fff)}
 @keyframes wiggle{0%,80%,100%{transform:rotate(0)}85%{transform:rotate(-8deg)}90%{transform:rotate(8deg)}95%{transform:rotate(-4deg)}}
-.bigDownload{display:inline-flex;align-items:center;gap:.55rem;margin:.55rem auto 0;padding:.6rem 1.1rem;border:3px solid #fff;border-radius:7px;background:repeating-linear-gradient(45deg,#e3001b 0 14px,#b80016 14px 28px);color:#fff;text-decoration:none;font-family:var(--silly);font-size:clamp(18px,3.4vw,26px);letter-spacing:1px;text-shadow:2px 2px 0 #5a0000;box-shadow:0 4px 0 #5a0000,0 0 18px #ffd40088;animation:wiggle 1.4s ease-in-out infinite;transition:transform .12s}
+.downloadRow{display:flex;align-items:flex-end;justify-content:center;gap:clamp(4px,1.5vw,14px);margin:.7rem auto .2rem;max-width:100%}
+.cane{width:clamp(30px,7vw,58px);height:auto;flex:none;filter:drop-shadow(2px 3px 0 #000) drop-shadow(0 0 8px #ffd40099);animation:caneBob 1s ease-in-out infinite alternate;transform-origin:bottom center}
+.caneRight{transform:scaleX(-1);animation-name:caneBobR}
+@keyframes caneBob{from{transform:rotate(-8deg)}to{transform:rotate(6deg)}}
+@keyframes caneBobR{from{transform:scaleX(-1) rotate(-8deg)}to{transform:scaleX(-1) rotate(6deg)}}
+.chase{position:absolute;left:4px;right:4px;pointer-events:none;display:flex;justify-content:space-between}
+.chase.top{top:-13px}.chase.bottom{bottom:-14px}
+.chase i{width:9px;height:9px;border-radius:50%;background:var(--c);box-shadow:0 0 8px 2px var(--c);animation:chase .72s var(--d) infinite steps(1)}
+@keyframes chase{0%{opacity:1}50%{opacity:.15}}
+.dlText{white-space:nowrap}
+.bigDownload{position:relative;display:inline-flex;align-items:center;gap:.55rem;padding:.75rem 1.2rem;border:3px solid #fff;border-radius:7px;background:repeating-linear-gradient(45deg,#e3001b 0 14px,#b80016 14px 28px);color:#fff;text-decoration:none;font-family:var(--silly);font-size:clamp(17px,4.6vw,34px);letter-spacing:2px;-webkit-text-stroke:1px #5a0000;text-shadow:3px 3px 0 #5a0000,0 0 14px #ffd400;box-shadow:0 5px 0 #5a0000,0 0 0 4px #18e04a,0 0 0 7px #ffd400,0 0 28px 6px #ffd400aa;animation:wiggle 1.4s ease-in-out infinite;transition:transform .12s}
 .bigDownload:hover{transform:translateY(-2px) scale(1.03)}
 .bigDownload:active{transform:translateY(2px);box-shadow:0 2px 0 #5a0000}
 .bigDownload svg{width:1.15em;height:1.15em;flex:none}
@@ -97,4 +107,4 @@
 @keyframes spin{to{transform:rotate(360deg)}}
 .footer{justify-content:space-between;margin-top:20px;padding-top:12px;border-top:4px dotted var(--green)}
 @media (max-width:640px){.video,.videoPlaceholder{border-width:4px;border-radius:0;box-shadow:0 0 0 2px var(--red)}.wire i{width:14px;height:22px}.display{padding:.15rem .45rem .2rem;border-radius:10px;gap:0}.dispProgress{font-size:clamp(.6rem,2.8vw,.8rem)}.dispTrack{height:7px}.buttons{gap:6px}.btn{min-width:38px;height:42px;font-size:.95rem;padding:0 .35rem;border-width:2px}.footer{flex-direction:column;gap:6px}}
-@media (prefers-reduced-motion:reduce){.snow,.wire i,.isPlaying,.titleArt,.placeholderTitle span span,.download,.bigDownload,.dot,.readoutTop,.reel{animation:none}}
+@media (prefers-reduced-motion:reduce){.snow,.wire i,.isPlaying,.titleArt,.placeholderTitle span span,.download,.bigDownload,.cane,.chase i,.dot,.readoutTop,.reel{animation:none}}
