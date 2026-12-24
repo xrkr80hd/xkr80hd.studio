@@ -936,3 +936,7 @@ body:has(.games-library) footer{display:none}
 .games-library .game-card .actions{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px}
 .games-library .game-card .actions button{box-sizing:border-box;border-width:2px;border-style:solid;border-radius:12px;box-shadow:none;transform:none}
 .games-library .game-card .actions [data-action="setup"]{grid-column:auto;border-color:#ff8cc0}
+dialog:has(.game-menu-card){width:min(320px,92vw);padding:14px}
+.game-menu-card{display:flex;flex-direction:column;gap:10px;text-align:center;padding:0 6px 6px}
+.game-menu-card h2{margin:-18px 34px 4px;font-size:19px;line-height:1.25}
+.game-menu-card button{box-sizing:border-box;width:100%;height:46px;margin:0;transform:none}

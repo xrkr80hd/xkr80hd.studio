@@ -193,7 +193,7 @@ case 'join':location.href=location.pathname+'?mode=player';break;
 case 'create':{if(room){toast('Disconnect the room before creating another game.');return;}const name=prompt('Name your game','Our Family Showdown');if(!name)return;game=makeGame(name.slice(0,120));games.push(game);editUndo=[];tab='builder';changed(false);render();break;}
 case 'edit-game':if(room){toast('Disconnect the room before switching games.');return;}game=games.find(g=>g.id===b.dataset.id);tab='builder';editUndo=[];changed(false);render();break;
 case 'details':details();break;
-case 'game-menu':if(room){toast('Disconnect the room before managing games.');return;}game=games.find(g=>g.id===b.dataset.id);modal(`<h2>${esc(game.name)}</h2><div class="actions">${btn('Duplicate','duplicate','primary')}${btn('Delete game','delete-game','danger')}</div>`);break;
+case 'game-menu':if(room){toast('Disconnect the room before managing games.');return;}game=games.find(g=>g.id===b.dataset.id);modal(`<div class="game-menu-card"><h2>${esc(game.name)}</h2>${btn('Duplicate','duplicate','primary')}${btn('Delete game','delete-game','danger')}</div>`);break;
 case 'duplicate':{const g=clone(game);g.id=id();g.name+=' — copy';games.push(g);game=g;dismiss();changed(false);render();break;}
 case 'delete-game':if(games.length===1){toast('Keep at least one game in the studio.');return;}if(!confirm('Delete this game? This removes it from your saved games.'))return;games=games.filter(g=>g.id!==game.id);game=games[0];dismiss();changed(false);render();break;
 case 'undo-edit':if(editUndo.length){const old=editUndo.pop();games[games.findIndex(g=>g.id===game.id)]=old;game=old;changed(false);render();}break;
