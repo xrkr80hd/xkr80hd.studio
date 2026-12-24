@@ -19,8 +19,8 @@
 /* Title art hangs above the player */
 .titleArt{position:relative;width:100%;max-width:920px;display:flex;flex-direction:column;align-items:center;z-index:2;animation:swing 3s ease-in-out infinite;transform-origin:top center}
 .titleArt img,.titleArt video{display:block;width:100%;height:auto;max-height:320px;object-fit:contain}
-.titleArt:has(.titleVideo){animation:sway 6s ease-in-out infinite;margin-bottom:-.6rem}
-.titleVideo{mix-blend-mode:screen;transition:opacity .45s ease;-webkit-mask-image:radial-gradient(ellipse 72% 78% at 50% 50%,#000 70%,transparent 100%);mask-image:radial-gradient(ellipse 72% 78% at 50% 50%,#000 70%,transparent 100%)}
+.titleArtVideo{animation:sway 6s ease-in-out infinite;margin-bottom:-.6rem;mix-blend-mode:screen}
+.titleVideo{transition:opacity .45s ease;-webkit-mask-image:radial-gradient(ellipse 72% 78% at 50% 50%,#000 70%,transparent 100%);mask-image:radial-gradient(ellipse 72% 78% at 50% 50%,#000 70%,transparent 100%)}
 .titleFade{opacity:0}
 @keyframes sway{0%,100%{transform:rotate(-.8deg)}50%{transform:rotate(.8deg)}}
 @keyframes swing{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
@@ -82,6 +82,9 @@
 .chase i{width:9px;height:9px;border-radius:50%;background:var(--c);box-shadow:0 0 8px 2px var(--c);animation:chase .72s var(--d) infinite steps(1)}
 @keyframes chase{0%{opacity:1}50%{opacity:.15}}
 .dlText{white-space:nowrap}
+.caneArt{width:clamp(44px,11vw,96px);filter:drop-shadow(2px 4px 4px #000a)}
+.bigDownload.plated{width:min(560px,62vw);aspect-ratio:1100/359;padding:0 8% 3%;justify-content:center;border:0;border-radius:0;background:center/100% 100% no-repeat;box-shadow:none;font-size:clamp(15px,4.2vw,30px);filter:drop-shadow(0 4px 0 #000a) drop-shadow(0 0 16px #ffd40077)}
+.bigDownload.plated:active{transform:translateY(2px)}
 .bigDownload{position:relative;display:inline-flex;align-items:center;gap:.55rem;padding:.75rem 1.2rem;border:3px solid #fff;border-radius:7px;background:repeating-linear-gradient(45deg,#e3001b 0 14px,#b80016 14px 28px);color:#fff;text-decoration:none;font-family:var(--silly);font-size:clamp(17px,4.6vw,34px);letter-spacing:2px;-webkit-text-stroke:1px #5a0000;text-shadow:3px 3px 0 #5a0000,0 0 14px #ffd400;box-shadow:0 5px 0 #5a0000,0 0 0 4px #18e04a,0 0 0 7px #ffd400,0 0 28px 6px #ffd400aa;animation:wiggle 1.4s ease-in-out infinite;transition:transform .12s}
 .bigDownload:hover{transform:translateY(-2px) scale(1.03)}
 .bigDownload:active{transform:translateY(2px);box-shadow:0 2px 0 #5a0000}

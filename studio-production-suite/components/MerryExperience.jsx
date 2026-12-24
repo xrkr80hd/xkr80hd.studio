@@ -66,8 +66,8 @@ function TitleVideo({ src, poster, title }) {
 const TITLE_HOLD_MS = 5000;
 
 function Cane({ src, side }) {
+  if (src) return <img className={`${styles.cane} ${styles.caneArt}`} src={src} alt="" aria-hidden="true" />;
   const cls = `${styles.cane} ${side === 'right' ? styles.caneRight : ''}`;
-  if (src) return <img className={cls} src={src} alt="" aria-hidden="true" />;
   return <svg className={cls} viewBox="0 0 40 100" aria-hidden="true">
     <defs><pattern id={`stripe-${side}`} width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="10" height="10" fill="#fff" /><rect width="5" height="10" fill="#e3001b" /></pattern></defs>
     <path d="M30 96V30a12 12 0 0 0-24 0v6" fill="none" stroke="#7a0000" strokeWidth="11" strokeLinecap="round" />
@@ -79,7 +79,7 @@ function TitleArt({ src, poster, title }) {
   // SLOT: Trav's animated lit-up title. Set titleArt in lib/merry-chrih-muss.js.
   if (src) {
     const isVideo = /\.(webm|mp4|mov)$/i.test(src);
-    return <div className={styles.titleArt} data-slot="title-art">
+    return <div className={`${styles.titleArt} ${isVideo ? styles.titleArtVideo : ''}`} data-slot="title-art">
       {isVideo
         ? <TitleVideo src={src} poster={poster} title={title} />
         : <img src={src} alt={title} />}
@@ -91,7 +91,7 @@ function TitleArt({ src, poster, title }) {
   </div>;
 }
 
-export default function MerryExperience({ fontClass = '', title, artist, audioSrc, downloadName, titleArt, titleArtPoster, candyCane, playerSkin, skinWindow, driverSprite, backdrop, roads, videoSrc, videoPoster }) {
+export default function MerryExperience({ fontClass = '', title, artist, audioSrc, downloadName, titleArt, titleArtPoster, candyCanes, downloadPlate, playerSkin, skinWindow, driverSprite, backdrop, roads, videoSrc, videoPoster }) {
   const audio = useRef(null);
   const [playing, setPlaying] = useState(false);
   const [transport, setTransport] = useState(null);
@@ -178,12 +178,12 @@ export default function MerryExperience({ fontClass = '', title, artist, audioSr
 
         {/* SLOT: candy canes on both sides of the download button. Set candyCane in lib/merry-chrih-muss.js (one cane, hook facing in on the left; the right one is mirrored). */}
         <div className={styles.downloadRow}>
-          <Cane src={candyCane} side="left" />
-          <a className={styles.bigDownload} href={audioSrc} download={downloadName}>
-            {['top', 'bottom'].map((edge, e) => <span key={edge} className={`${styles.chase} ${styles[edge]}`} aria-hidden="true">{Array.from({ length: 9 }, (_, i) => <i key={i} style={{ '--c': BULB_COLORS[(i + e) % 4], '--d': `${((i + e) % 4) * 0.18}s` }} />)}</span>)}
+          <Cane src={candyCanes?.left} side="left" />
+          <a className={`${styles.bigDownload} ${downloadPlate ? styles.plated : ''}`} href={audioSrc} download={downloadName} style={downloadPlate ? { backgroundImage: `url(${downloadPlate})` } : undefined}>
+            {!downloadPlate && ['top', 'bottom'].map((edge, e) => <span key={edge} className={`${styles.chase} ${styles[edge]}`} aria-hidden="true">{Array.from({ length: 9 }, (_, i) => <i key={i} style={{ '--c': BULB_COLORS[(i + e) % 4], '--d': `${((i + e) % 4) * 0.18}s` }} />)}</span>)}
             <Icon type="download" /><span className={styles.dlText}>DOWNLOAD HERE!</span><em>FREE</em>
           </a>
-          <Cane src={candyCane} side="right" />
+          <Cane src={candyCanes?.right} side="right" />
         </div>
 
         <div className={styles.volumeWrap}>

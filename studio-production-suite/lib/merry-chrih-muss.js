@@ -10,8 +10,9 @@ export const MERRY = {
   titleArtPoster: '/assets/merry-chrih-muss/title-endcard.jpg',
   // Player skin: a wide image with the center screen cut out (transparent), like XRKR Radio's skin.
   // The track readout is drawn inside skinWindow (percent insets from each edge of the image).
-  // Candy cane beside the download button (transparent PNG, hook at the top facing right). null = built-in drawn cane.
-  candyCane: null,
+  // Trav's candy canes on each side of the download button, and the button plate the words sit on. null = built-in drawn ones.
+  candyCanes: { left: '/assets/merry-chrih-muss/cane-left.webp', right: '/assets/merry-chrih-muss/cane-right.webp' },
+  downloadPlate: '/assets/merry-chrih-muss/download-plate.webp',
   playerSkin: '/assets/merry-chrih-muss/merry-radio-skin.webp',
   skinWindow: { left: '18.6%', right: '18.7%', top: '30.9%', bottom: '27.2%' },
   // Trav's pixel sprite for the screen scene (transparent PNG, seen from behind). null = built-in placeholder.
