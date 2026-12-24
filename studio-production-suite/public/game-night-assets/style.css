@@ -967,3 +967,65 @@ html.phone-mode .buzzer{-webkit-user-select:none;user-select:none;-webkit-touch-
 .answer-splash em{font-size:clamp(16px,2.4vw,28px);font-style:normal;font-weight:800;opacity:.85}
 @keyframes splash-in{from{opacity:0;transform:scale(1.06)}}
 @media (prefers-reduced-motion:reduce){.answer-splash{animation:none}}
+/* Tiebreaker on a phone: everything fits, centred, full names. */
+@media(max-width:699px){
+#rps{box-sizing:border-box;gap:3.5vh;padding:max(16px,env(safe-area-inset-top)) 12px max(16px,env(safe-area-inset-bottom));overflow-x:hidden;overflow-y:auto;justify-content:safe center}
+#rps .rps-bg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;align-self:stretch}
+#rps .rps-bg span{width:auto;height:64px;border-radius:12px;font-size:11px}
+#rps h2{font-size:clamp(3rem,17vw,5rem);line-height:1.05}
+#rps .rps-stage:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0;--h:44vw}
+#rps .rps-side{min-width:0;justify-content:flex-start;gap:12px}
+#rps .rps-card{flex:1;align-self:stretch;flex-direction:column;justify-content:flex-start;gap:8px;min-width:0;max-width:none;margin:0;padding:14px 8px;text-align:center;white-space:normal}
+#rps .rps-card img,#rps .rps-card i{width:64px;height:64px}
+#rps .rps-card b,#rps .rps-card small{overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+#rps .rps-card b{font-size:1.2rem;line-height:1.2}
+#rps .rps-card small{font-size:.75rem;line-height:1.35;margin-top:4px}
+#rps .rps-card.won{transform:scale(1.03)}
+#rps .rps-foot{align-self:stretch}
+#rps .rps-foot p span{display:block;line-height:1.7}
+#rps .rps-foot p i{display:none}
+#rps .rps-picks{margin:14px auto 0}
+}
+/* Refresh notice: big, at the top, impossible to miss. */
+.update-bar{top:max(12px,env(safe-area-inset-top));bottom:auto;width:min(520px,calc(100vw - 24px));box-sizing:border-box;justify-content:space-between}
+.update-bar b{display:block;font-size:18px;color:#b6ff3b}
+/* The player screen is locked to the phone: buzzer, timer and answer box fit without scrolling. */
+html.phone-mode body:has(.join.phone){overflow:hidden;overscroll-behavior:none;min-height:0}
+html.phone-mode .join.phone{box-sizing:border-box;height:100dvh;margin:0 auto;gap:8px;overflow-x:hidden;overflow-y:auto;overscroll-behavior:none;padding:max(8px,env(safe-area-inset-top)) 12px max(8px,env(safe-area-inset-bottom))}
+html.phone-mode .join.phone>*{flex:0 0 auto;margin:0}
+html.phone-mode .join.phone .phone-hero{padding:8px 12px 10px;border-radius:16px}
+html.phone-mode .join.phone .phone-hero-top{min-height:24px}
+html.phone-mode .join.phone .phone-hero-top .phone-edit{height:24px}
+html.phone-mode .join.phone .phone-name{margin:0 0 6px;font-size:clamp(22px,7vw,30px)}
+html.phone-mode .join.phone .phone-team,html.phone-mode .join.phone .phone-score{height:26px;font-size:12px}
+html.phone-mode .join.phone .phone-score b{font-size:15px}
+html.phone-mode .join.phone>.pass-phone{padding:6px 10px;font-size:14px}
+html.phone-mode .join.phone>.buzzer{width:min(64vw,30dvh);height:min(64vw,30dvh);margin:6px auto}
+html.phone-mode .join.phone.phone-in>.buzzer{width:min(40vw,19dvh);height:min(40vw,19dvh)}
+html.phone-mode .join.phone.phone-in .buzzer .buzz-icon{font-size:22px}
+html.phone-mode .join.phone.phone-in .buzzer .buzz-lock{font-size:20px}
+html.phone-mode .join.phone.phone-in .buzzer .buzz-why{font-size:10px}
+html.phone-mode .join.phone>.phone-note{font-size:14px;line-height:1.35}
+html.phone-mode .join.phone>.timer{order:1;font-size:26px;line-height:1.1}
+html.phone-mode .join.phone>.timer:empty{display:none}
+html.phone-mode .join.phone>#answer-form{order:1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end}
+html.phone-mode .join.phone>#answer-form .field{margin:0}
+html.phone-mode .join.phone>#answer-form button{min-height:44px;margin:0}
+html.phone-mode .join.phone .player-turn{padding:8px 12px}
+html.phone-mode .join.phone .player-turn h3{margin:2px 0;font-size:18px;line-height:1.25}
+html.phone-mode .join.phone .player-turn p,html.phone-mode .join.phone .player-turn .eyebrow{display:none}
+html.phone-mode .join.phone>.phone-clue{flex:0 1 auto;min-height:64px;overflow-y:auto;padding:10px 12px}
+html.phone-mode .join.phone>.phone-clue p{margin:0;font-size:16px;line-height:1.35}
+html.phone-mode .join.phone>.phone-clue img,html.phone-mode .join.phone>.phone-clue video{max-height:14dvh;width:auto;max-width:100%}
+html.phone-mode .join.phone .phone-picks h3{margin:4px 0 8px;font-size:16px}
+html.phone-mode .join.phone .pick-cats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+html.phone-mode .join.phone .phone-picks .pick-cat{min-height:52px;padding:6px;font-size:13px;line-height:1.2;flex-direction:column;gap:2px}
+html.phone-mode .join.phone .phone-picks .pick-values .pick-value,html.phone-mode .join.phone .phone-picks .pick-values .pick-used{min-height:48px}
+html.phone-mode .join.phone>#answer-form .field{grid-column:1/-1}
+html.phone-mode .join.phone>#answer-form textarea{height:52px;min-height:52px;resize:none}
+html.phone-mode .join.phone>#answer-form{grid-template-columns:repeat(2,minmax(0,1fr))}
+html.phone-mode .join.phone:has(>#answer-form) .player-turn{display:none}
+html.phone-mode .join.phone.phone-in .buzzer .buzz-why{display:none}
+/* While answering, the locked buzzer is just in the way. */
+html.phone-mode .join.phone:has(>#answer-form)>.buzzer{display:none}
+html.phone-mode .join.phone>#answer-form>button:last-of-type{grid-column:1/-1}
